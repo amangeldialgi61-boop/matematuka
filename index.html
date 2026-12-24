@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="kk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вышмат — сессия билет тренажері</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.45rem 0.25rem;
+      margin: 0.6rem 0 !important;
+    }
+    .math-content .katex {
+      font-size: 1.04em;
+    }
+    .answer-body p {
+      margin-bottom: 0.55rem;
+    }
+    .answer-body ul, .answer-body ol {
+      margin: 0.4rem 0 0.7rem 1.35rem;
+    }
+    .answer-body ul {
+      list-style-type: disc;
+    }
+    .answer-body ol {
+      list-style-type: decimal;
+    }
+    .answer-body li {
+      margin-bottom: 0.3rem;
+      line-height: 1.6;
+    }
+    .example-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border-left: 3px solid #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/25 shrink-0">
+            ∑
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+              Вышмат — сессия билет тренажері
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Сызықтық алгебра және аналитикалық геометрия элементтері (толық 30 сұрақ)
+            </p>
+          </div>
+        </div>
+
+        <button onclick="toggleTheme()" title="Қараңғы / Жарық режим" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span class="theme-icon text-sm">☀️</span>
+        </button>
+      </div>
+
+      <!-- Stats + Reset + Theme -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Меңгердім: <strong id="statMastered">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Қате: <strong id="statReview">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            Өтілмеген: <strong id="statUnvisited">30</strong>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+            Прогресті тазарту
+          </button>
+          <button onclick="toggleTheme()" title="Қараңғы / Жарық режим" class="hidden lg:inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span class="theme-icon text-sm">☀️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto border-t border-slate-100 dark:border-slate-800/60">
+      <button onclick="switchTab('ticket')" data-tab="ticket" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        🎫 Билет генераторы
+      </button>
+      <button onclick="switchTab('bank')" data-tab="bank" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        📚 Барлық 30 сұрақ
+      </button>
+      <button onclick="switchTab('review')" data-tab="review" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        ↻ Қателермен жұмыс <span id="reviewBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR (stacked: mastered + review + unvisited) -->
+  <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 flex overflow-hidden">
+    <div id="barMastered" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+    <div id="barReview" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%;"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: TICKET GENERATOR ==================== -->
+    <section id="tab-ticket" class="tab-panel animate-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="ticketNumberLabel" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              Билет #1
+            </span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              15 билет × 2 сұрақ = 30 сұрақ (қайталанбайды)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+            Кез келген билетті (1–15) таңдаңыз немесе барлық 30 сұрақты жаңадан араластырып 15 билет құрыңыз.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="prevTicket()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            ←
+          </button>
+          <button onclick="nextTicket()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            →
+          </button>
+          <button onclick="shuffleAllTickets()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/25 transition active:scale-[0.98]">
+            🔀 15 билетті араластыру
+          </button>
+        </div>
+      </div>
+
+      <!-- 1–15 Билеттер торы -->
+      <div id="ticketGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="ticketCardsContainer" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ALL 30 QUESTIONS ==================== -->
+    <section id="tab-bank" class="tab-panel hidden animate-fade space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Барлық 30 сұрақ</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Бөлім, деңгей немесе мәртебе бойынша сүзгіден өткізіңіз. Нөмірді басып, сұраққа тікелей өтіңіз.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></span> Өтілмеген</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Меңгердім</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Қате / Қайталау</span>
+        </div>
+      </div>
+
+      <!-- 1-30 Status Grid -->
+      <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="searchInput" type="text" oninput="renderBankTab()" placeholder="Сұрақ немесе формула іздеу..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+          <select id="filterSection" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық бөлімдер</option>
+            <option value="1">І БӨЛІМ. Матрицалар және САТЖ (1–15)</option>
+            <option value="2">ІІ БӨЛІМ. Векторлар және түзулер (16–30)</option>
+          </select>
+
+          <select id="filterLevel" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық деңгейлер</option>
+            <option value="А">А деңгейі</option>
+            <option value="В">В деңгейі</option>
+            <option value="С">С деңгейі</option>
+          </select>
+
+          <select id="filterStatus" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық мәртебелер</option>
+            <option value="unvisited">Өтілмеген</option>
+            <option value="mastered">Меңгердім</option>
+            <option value="review">Қате / Қайталау</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Full Questions List -->
+      <div id="bankListContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MISTAKE REVIEW ==================== -->
+    <section id="tab-review" class="tab-panel hidden animate-fade space-y-6">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight">Қателермен жұмыс</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          «Қате / Қайталау» деп белгіленген сұрақтар осы жерде жиналады.
+        </p>
+      </div>
+      <div id="reviewListContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    Вышмат — сессия билет тренажері · Барлық 30 сұрақ бастапқы документтен сөзбе-сөз алынған · Прогресс localStorage-да сақталады
+  </footer>
+
+  <!-- RESET MODAL -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center text-lg font-bold">!</div>
+        <h3 class="text-lg font-bold">Прогресті тазарту керек пе?</h3>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        Барлық меңгерілген сұрақтар, қайталау тізімі және билет есептегіші нөлденеді.
+      </p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Болдырмау
+        </button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+          Иә, тазарту
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toastMessage" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vyshmat_trainer_15_tickets_v2';
+    const QUESTIONS = [
+      {
+        id: 1,
+        section: '1',
+        level: 'А',
+        q: 'Матрица дегеніміз не? Оның өлшемі қалай анықталады? Матрицалардың қандай негізгі түрлерін (квадрат, диагональ, бірлік, нөлдік) білесіз?',
+        a: `
+          <p><b>Матрица</b> — $m$ жол мен $n$ бағаннан тұратын сандардың (немесе басқа математикалық элементтердің) тікбұрышты кестесі:</p>
+          $$A = \\begin{pmatrix} a_{11} & a_{12} & \\dots & a_{1n} \\\\ a_{21} & a_{22} & \\dots & a_{2n} \\\\ \\vdots & \\vdots & \\ddots & \\vdots \\\\ a_{m1} & a_{m2} & \\dots & a_{mn} \\end{pmatrix}$$
+          <p>Мұндағы $a_{ij}$ — матрицаның элементі; бірінші индекс ($i$) — жол нөмірін ($i = 1, 2, \\dots, m$), екінші индекс ($j$) — баған нөмірін ($j = 1, 2, \\dots, n$) көрсетеді.</p>
+          <p><b>Өлшемі</b> жолдар саны мен бағандар саны арқылы $m \\times n$ түрінде анықталады (алдымен жол саны, содан кейін баған саны жазылады). Мысалы, $2 \\times 3$ матрицада 2 жол және 3 баған бар.</p>
+          <p><b>Матрицалардың негізгі түрлері:</b></p>
+          <ul>
+            <li><b>Квадрат матрица:</b> жолдар саны бағандар санына тең ($m = n$) болатын матрица. $n$ саны оның <b>реті</b> деп аталады. Сол жақ жоғарғы бұрыштан оң жақ төменгіге өтетін $a_{11}, a_{22}, \\dots, a_{nn}$ элементтері — <b>бас диагональ</b>, ал оң жақ жоғарғыдан сол жақ төменгіге өтетін $a_{1n}, a_{2,n-1}, \\dots, a_{n1}$ элементтері — <b>жанама диагональ</b>.</li>
+            <li><b>Диагональ матрица:</b> бас диагоналінен басқа барлық элементтері нөлге тең ($a_{ij} = 0$, егер $i \\neq j$) квадрат матрица. <i>(Егер бас диагоналіндегі барлық элементтері бірдей $c$ санына тең болса — скаляр матрица.)</i></li>
+            <li><b>Бірлік матрица</b> ($E$ немесе $I$): бас диагоналіндегі элементтері 1-ге, ал қалған барлық элементтері 0-ге тең диагональ матрица. Көбейту амалында <b>бейтарап элемент</b> қасиетіне ие: $AE = EA = A$.</li>
+            <li><b>Нөлдік матрица</b> ($O$): барлық элементтері 0-ге тең кез келген $m \\times n$ өлшемді матрица. Қосу амалында <b>бейтарап (нөлдік) элемент</b> қасиетіне ие: $A + O = O + A = A$.</li>
+            <li><b>Қосымша түрлер:</b> жол-матрица ($1 \\times n$), баған-матрица ($m \\times 1$), үшбұрышты матрица (бас диагоналінен жоғары немесе төмен жатқан элементтері түгел 0-ге тең квадрат матрица; оның анықтауышы бас диагональ элементтерінің көбейтіндісіне тең).</li>
+          </ul>
+          <div class="example-box">
+            <p><b>Шағын мысал</b></p>
+            $$E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} \\text{ — 2-ретті бірлік матрица;}$$
+            $$D = \\begin{pmatrix} 5 & 0 \\\\ 0 & 4 \\end{pmatrix} \\text{ — 2-ретті диагональ матрица.}$$
+          </div>
+        `
+      },
+      {
+        id: 2,
+        section: '1',
+        level: 'А',
+        q: 'Қандай жағдайда екі матрицаны қосуға және азайтуға болады? Матрицаны санға көбейту ережесін түсіндіріңіз.',
+        a: `
+          <p><b>Қосу және азайту шарты:</b> тек өлшемдері бірдей ($m \\times n$) екі матрицаны ғана қосуға және азайтуға болады. Өлшемдері әртүрлі матрицалар үшін қосу және азайту амалдары анықталмайды.</p>
+          <p><b>Қосу және азайту ережесі:</b> $A$ және $B$ матрицаларының қосындысы (айырымы) деп сәйкес орналасқан элементтерінің қосындысынан (айырымынан) тұратын дәл сондай $m \\times n$ өлшемді матрицаны айтады:</p>
+          $$(A \\pm B)_{ij} = a_{ij} \\pm b_{ij}$$
+          <p><b>Матрицаны санға көбейту ережесі:</b> $\\lambda$ санын $A$ матрицасына көбейту үшін матрицаның әрбір элементін сол $\\lambda$ санына көбейту керек:</p>
+          $$(\\lambda A)_{ij} = \\lambda \\cdot a_{ij}$$
+          <p><b>Амалдардың негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Қосудың коммутативтілік (орын ауыстырымдылық) қасиеті: $A + B = B + A$.</li>
+            <li>Қосудың ассоциативтілік (терімділік) қасиеті: $(A + B) + C = A + (B + C)$.</li>
+            <li>Бейтарап (нөлдік) элемент қасиеті: $A + O = A$.</li>
+            <li>Қарама-қарсы матрица қасиеті: $A + (-A) = O$ (мұндағы $-A = (-1) \\cdot A$).</li>
+            <li>Санға көбейтудің ассоциативтілік қасиеті: $\\lambda(\\mu A) = (\\lambda\\mu)A$.</li>
+            <li>Матрицалар қосындысына қатысты дистрибутивтілік (үлестірімділік) қасиеті: $\\lambda(A + B) = \\lambda A + \\lambda B$.</li>
+            <li>Сандар қосындысына қатысты дистрибутивтілік қасиеті: $(\\lambda + \\mu)A = \\lambda A + \\mu A$.</li>
+            <li>Бірлік және нөлдік көбейткіш қасиеттері: $1 \\cdot A = A$, $0 \\cdot A = O$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 3,
+        section: '1',
+        level: 'В',
+        q: 'Екі матрицаны көбейтудің міндетті шарты қандай? Матрицаларды көбейту амалы үшін орын ауыстырымдылық қасиеті (AB=BA) әрдайым орындала ма?',
+        a: `
+          <p><b>Міндетті шарт:</b> бірінші $A$ матрицасының бағандар саны екінші $B$ матрицасының жолдар санына тең болуы керек. Егер $A$ өлшемі $m \\times k$, ал $B$ өлшемі $k \\times n$ болса, $C = AB$ көбейтіндісі бар және оның өлшемі $m \\times n$ болады.</p>
+          <p><b>Көбейту ережесі («жолды бағанға»):</b> $C$ матрицасының $i$-жолы мен $j$-бағанының қиылысындағы элемент $A$-ның $i$-жолының элементтерін $B$-ның $j$-бағанының сәйкес элементтеріне көбейтіп қосқанға тең:</p>
+          $$c_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \\dots + a_{ik}b_{kj} = \\sum_{r=1}^{k} a_{ir}b_{rj}$$
+          <p><b>Орын ауыстырымдылық (коммутативтілік) қасиеті ($AB = BA$):</b> әрдайым орындалмайды.</p>
+          <ul>
+            <li>$A$ ($2 \\times 3$) және $B$ ($3 \\times 4$) матрицалары үшін $AB$ өлшемі $2 \\times 4$ болып анықталады, ал $BA$ көбейтіндісі өлшем сәйкессіздігінен мүлде болмайды.</li>
+            <li>Тіпті екі квадрат матрица үшін де жалпы алғанда $AB \\neq BA$. Мысалы:
+              $$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}, \\quad B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix} \\Rightarrow AB = \\begin{pmatrix} 3 & 2 \\\\ 1 & 1 \\end{pmatrix}, \\quad BA = \\begin{pmatrix} 1 & 2 \\\\ 1 & 3 \\end{pmatrix} \\Rightarrow AB \\neq BA$$
+            </li>
+            <li>Коммутативтілік тек ерекше жағдайларда ғана орындалады (бірлік матрицамен $AE = EA = A$, нөлдік матрицамен $AO = OA = O$, өзара кері матрицалармен $AA^{-1} = A^{-1}A = E$).</li>
+          </ul>
+          <p><b>Көбейтудің негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Ассоциативтілік (терімділік) қасиеті: $(AB)C = A(BC)$.</li>
+            <li>Сол жақтық дистрибутивтілік (үлестірімділік) қасиеті: $A(B + C) = AB + AC$.</li>
+            <li>Оң жақтық дистрибутивтілік қасиеті: $(A + B)C = AC + BC$.</li>
+            <li>Санға көбейтумен үйлесімділік (біртектілік) қасиеті: $\\lambda(AB) = (\\lambda A)B = A(\\lambda B)$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 4,
+        section: '1',
+        level: 'А',
+        q: 'Транспонирленген матрица дегеніміз не? Симметриялы және қисық симметриялы матрицалардың анықтамасын беріңіз.',
+        a: `
+          <p><b>Транспонирленген матрица ($A^T$):</b> берілген $A$ матрицасының жолдарын сәйкес бағандарымен (немесе бағандарын жолдарымен) ретін сақтай отырып ауыстырғанда алынатын матрица: $(A^T)_{ij} = a_{ji}$. Егер $A$ өлшемі $m \\times n$ болса, $A^T$ өлшемі $n \\times m$ болады.</p>
+          <p><b>Транспонирлеудің негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Инволютивтілік (қос транспонирлеу) қасиеті: $(A^T)^T = A$.</li>
+            <li>Аддитивтілік (қосындыны транспонирлеу) қасиеті: $(A + B)^T = A^T + B^T$.</li>
+            <li>Біртектілік (санға көбейту) қасиеті: $(\\lambda A)^T = \\lambda A^T$.</li>
+            <li>Антигомоморфизм (көбейтіндіні кері ретпен транспонирлеу) қасиеті: $(AB)^T = B^T A^T$.</li>
+            <li>Анықтауыштың инварианттылық қасиеті: $\\det(A^T) = \\det A$ (квадрат матрица үшін).</li>
+          </ul>
+          <p><b>Симметриялы матрица:</b> бас диагоналіне қатысты симметриялы орналасқан элементтері өзара тең квадрат матрица, яғни симметриялылық шарты $A^T = A$ ($a_{ij} = a_{ji}$).</p>
+          <p><b>Қисық симметриялы матрица:</b> қисық симметриялылық шарты $A^T = -A$ ($a_{ij} = -a_{ji}$) орындалатын квадрат матрица. Мұнда $i = j$ болғанда $a_{ii} = -a_{ii} \\Rightarrow 2a_{ii} = 0 \\Rightarrow a_{ii} = 0$, яғни бас диагональ элементтері міндетті түрде нөлге тең.</p>
+        `
+      },
+      {
+        id: 5,
+        section: '1',
+        level: 'А',
+        q: 'Квадрат матрицаның анықтауышы (детерминанты) дегеніміз не? Екінші және үшінші ретті анықтауыштарды есептеудің ережелерін (үшбұрыш ережесі, Саррюс ережесі) атаңыз.',
+        a: `
+          <p><b>Анықтауыш</b> (детерминант, $\\det A$ немесе $|A|$) — тек $n$-ретті квадрат матрицаға белгілі бір ереже бойынша сәйкес қойылатын сан. (Тікбұрышты матрицаның анықтауышы анықталмайды.)</p>
+          <p><b>2-ретті анықтауышты есептеу:</b> бас диагональ элементтерінің көбейтіндісінен жанама диагональ элементтерінің көбейтіндісін азайтады:</p>
+          $$\\det A = \\begin{vmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{vmatrix} = a_{11}a_{22} - a_{12}a_{21}$$
+          <p><b>3-ретті анықтауышты есептеу ережелері:</b></p>
+          <ul>
+            <li><b>Үшбұрыш ережесі:</b> оң таңбамен («+») — бас диагональ элементтерінің көбейтіндісі және оған параллель екі үшбұрыштың төбелеріндегі элементтердің көбейтінділері; теріс таңбамен («−») — жанама диагональ элементтерінің көбейтіндісі және оған параллель екі үшбұрыштың төбелеріндегі элементтердің көбейтінділері (барлығы 6 қосылғыш):
+              $$\\Delta = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}$$
+            </li>
+            <li><b>Саррюс ережесі:</b> анықтауыштың оң жағына бірінші және екінші бағандарын тіркеп жазады. Солдан оңға қарай бағытталған 3 негізгі диагональдың көбейтінділерін «+» таңбасымен қосып, оңнан солға қарай бағытталған 3 диагональдың көбейтінділерін «−» таңбасымен азайтады.</li>
+            <li><b>Лаплас теоремасы (жіктеу әдісі):</b> кез келген $i$-жол немесе $j$-баған элементтерін олардың сәйкес алгебралық толықтауыштарына көбейтіп қосу: $\\Delta = \\sum_{j=1}^{n} a_{ij}A_{ij}$.</li>
+          </ul>
+          <div class="example-box">
+            <p><b>Шағын мысал:</b> $\\begin{vmatrix} 3 & -2 \\\\ 4 & 5 \\end{vmatrix} = 3 \\cdot 5 - (-2) \\cdot 4 = 15 + 8 = 23$</p>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        section: '1',
+        level: 'В',
+        q: 'Анықтауыштардың негізгі қасиеттерін тізіп беріңіз (кем дегенде 5 қасиет). Қандай жағдайда анықтауыш нөлге тең болады?',
+        a: `
+          <p><b>Анықтауыштардың негізгі қасиеттері:</b></p>
+          <ol>
+            <li>Транспонирлеуге инварианттылық қасиеті: матрицаны транспонирлегенде анықтауыштың мәні өзгермейді: $\\det(A^T) = \\det A$.</li>
+            <li>Антисимметриялылық (орын ауыстырғанда таңба өзгеру) қасиеті: екі жолды (немесе екі бағанды) өзара ауыстырғанда анықтауыштың таңбасы қарама-қарсыға өзгереді.</li>
+            <li>Біртектілік (ортақ көбейткішті шығару) қасиеті: бір жолдың (немесе бағанның) барлық элементтеріне ортақ көбейткішті анықтауыштың сыртына шығаруға болады.</li>
+            <li>Аддитивтілік (қосынды бойынша жіктелу) қасиеті: егер бір жолдың (бағанның) элементтері екі қосылғыштың қосындысы түрінде берілсе, онда анықтауыш сәйкес екі анықтауыштың қосындысына жіктеледі.</li>
+            <li>Элементар қосуға инварианттылық қасиеті: бір жолға (бағанға) басқа бір жолдың (бағанның) кез келген санға көбейтіндісін қосқаннан анықтауыш өзгермейді.</li>
+            <li>Мультипликативтілік (көбейтінді анықтауышы) қасиеті: квадрат матрицалар көбейтіндісінің анықтауышы олардың анықтауыштарының көбейтіндісіне тең: $\\det(AB) = \\det A \\cdot \\det B$.</li>
+            <li>Жалған жіктелу қасиеті: бір жолдың элементтерін басқа жолдың сәйкес алгебралық толықтауыштарына көбейтіп қосса, қосынды 0-ге тең.</li>
+          </ol>
+          <p><b>Анықтауыш нөлге тең болатын жағдайлар:</b></p>
+          <ul>
+            <li>бір жолы (немесе бағаны) түгелдей нөлдерден тұрса;</li>
+            <li>екі жолы (немесе бағаны) өзара тең болса;</li>
+            <li>екі жолы (немесе бағаны) пропорционал болса;</li>
+            <li>бір жолы (немесе бағаны) қалған жолдардың (бағандардың) сызықтық комбинациясы болса.</li>
+          </ul>
+        `
+      },
+      {
+        id: 7,
+        section: '1',
+        level: 'А',
+        q: 'Анықтауыштың элементінің миноры мен алгебралық толықтауышы дегеніміз не? Олардың арасындағы айырмашылықты формула арқылы көрсетіңіз.',
+        a: `
+          <p>$a_{ij}$ элементінің <b>миноры ($M_{ij}$)</b> — $n$-ретті анықтауыштан сол элемент орналасқан $i$-жол мен $j$-бағанды сызып тастағанда қалатын $(n-1)$-ретті анықтауыш.</p>
+          <p>$a_{ij}$ элементінің <b>алгебралық толықтауышы ($A_{ij}$)</b> — сәйкес минорды $(-1)^{i+j}$ таңбалық көбейткішіне көбейткенде шығатын шама.</p>
+          <p><b>Айырмашылығы формула арқылы:</b></p>
+          $$A_{ij} = (-1)^{i+j} M_{ij}$$
+          <ul>
+            <li>Егер жол мен баған нөмірлерінің қосындысы ($i+j$) жұп сан болса, онда $A_{ij} = +M_{ij}$ (таңбасы сақталады).</li>
+            <li>Егер ($i+j$) тақ сан болса, онда $A_{ij} = -M_{ij}$ (таңбасы қарама-қарсыға өзгереді).</li>
+          </ul>
+          <p><b>Негізгі қасиеті (Лаплас теоремасы / жол немесе баған бойынша жіктелу):</b> кез келген анықтауыш өзінің бір жолының (немесе бағанының) элементтерін олардың сәйкес алгебралық толықтауыштарына көбейтіп қосқанға тең: $\\Delta = \\sum_{j=1}^{n} a_{ij}A_{ij}$.</p>
+          <div class="example-box">
+            <p><b>Шағын мысал:</b> $\\Delta = \\begin{vmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 9 \\end{vmatrix}$ анықтауышында $a_{12} = 2$ элементі үшін 1-жол мен 2-бағанды сызсақ:</p>
+            $$M_{12} = \\begin{vmatrix} 4 & 6 \\\\ 7 & 9 \\end{vmatrix} = 36 - 42 = -6, \\quad A_{12} = (-1)^{1+2}M_{12} = -(-6) = 6.$$
+          </div>
+        `
+      },
+      {
+        id: 8,
+        section: '1',
+        level: 'В',
+        q: 'Кері матрицаның анықтамасын беріңіз. Кез келген квадрат матрица үшін кері матрица табыла бере ме? Ерекше (вырожденная) және ерекше емес матрицалар деген не?',
+        a: `
+          <p><b>Кері матрица ($A^{-1}$)</b> — берілген $A$ квадрат матрицасына сол жағынан да, оң жағынан да көбейткенде бірлік матрица ($E$) беретін квадрат матрица: $A \\cdot A^{-1} = A^{-1} \\cdot A = E$.</p>
+          <p><b>Кез келген квадрат матрица үшін табыла бермейді:</b> кері матрица тек ерекше емес ($\\det A \\neq 0$) квадрат матрица үшін ғана бар және ол жалғыз болады.</p>
+          <ul>
+            <li><b>Ерекше емес (невырожденная) матрица:</b> анықтауышы нөлге тең емес ($\\det A \\neq 0$) квадрат матрица — кері матрицасы бар.</li>
+            <li><b>Ерекше (вырожденная) матрица:</b> анықтауышы нөлге тең ($\\det A = 0$) квадрат матрица — кері матрицасы жоқ.</li>
+          </ul>
+          <p><b>Есептеу формуласы:</b></p>
+          $$A^{-1} = \\frac{1}{\\det A} \\tilde{A}^T$$
+          <p>мұндағы $\\tilde{A}^T$ — барлық элементтері өздерінің алгебралық толықтауыштарымен ($A_{ij}$) алмастырылған матрицаның транспонирленгені (қосалқы/біріктірілген матрица).</p>
+          <p><b>Кері матрицаның негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Инволютивтілік (қос кері алу) қасиеті: $(A^{-1})^{-1} = A$.</li>
+            <li>Көбейтіндіге кері алу (ретті кері ауыстыру) қасиеті: $(AB)^{-1} = B^{-1}A^{-1}$.</li>
+            <li>Транспонирлеумен коммутативтілік қасиеті: $(A^T)^{-1} = (A^{-1})^T$.</li>
+            <li>Анықтауышпен байланыс қасиеті: $\\det(A^{-1}) = \\frac{1}{\\det A}$.</li>
+            <li>Бірлік матрицаның керісі: $E^{-1} = E$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 9,
+        section: '1',
+        level: 'В',
+        q: 'Матрицаның рангі дегеніміз не? Матрицаның рангін табудың қандай әдістерін (минорлар әдісі, Гаусс әдісі) білесіз?',
+        a: `
+          <p><b>Матрицаның рангі</b> ($\\text{rang } A$ немесе $r(A)$) — $m \\times n$ матрицасының нөлге тең емес барлық минорларының ішіндегі ең үлкенінің реті. Эквивалент анықтамасы: матрицаның сызықтық тәуелсіз жолдарының (немесе бағандарының) максимал саны.</p>
+          <p><b>Рангтің негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Шектеулік қасиеті: $0 \\le r(A) \\le \\min(m, n)$; $r(A) = 0$ тек нөлдік матрица үшін.</li>
+            <li>Транспонирлеуге инварианттылық қасиеті: $r(A^T) = r(A)$.</li>
+            <li>Элементар түрлендірулерге инварианттылық қасиеті: жолдарға/бағандарға жасалатын элементар түрлендірулер матрицаның рангін өзгертпейді.</li>
+            <li>Ерекше емес матрицаға көбейту: $r(AB) = r(A)$ (егер $B$ — ерекше емес квадрат матрица).</li>
+          </ul>
+          <p><b>Рангті табу әдістері:</b></p>
+          <ul>
+            <li><b>Минорлар (жиектеуші минорлар) әдісі:</b> 1-ретті, 2-ретті, т.с.с. минорларды біртіндеп тексереді. Егер $k$-ретті нөлден өзге минор табылып, ал оны қамтитын (жиектейтін) барлық $(k+1)$-ретті минорлар нөлге тең болса, онда $r(A) = k$.</li>
+            <li><b>Гаусс әдісі (элементар түрлендірулер):</b> матрицаны элементар жолдық түрлендірулер арқылы сатылы (үшбұрышты) түрге келтіреді; алынған сатылы матрицадағы нөлдік емес жолдардың саны рангке тең болады.</li>
+          </ul>
+        `
+      },
+      {
+        id: 10,
+        section: '1',
+        level: 'А',
+        q: 'Сызықтық алгебралық теңдеулер жүйесінің (САТЖ) матрицалық түрі (AX=B) және кеңейтілген матрицасы қалай жазылады?',
+        a: `
+          <p><b>САТЖ</b> — $m$ теңдеу мен $n$ белгісізден тұратын жүйе:</p>
+          $$\\begin{cases} a_{11}x_1 + a_{12}x_2 + \\dots + a_{1n}x_n = b_1 \\\\ a_{21}x_1 + a_{22}x_2 + \\dots + a_{2n}x_n = b_2 \\\\ \\dots \\\\ a_{m1}x_1 + a_{m2}x_2 + \\dots + a_{mn}x_n = b_m \\end{cases}$$
+          <p><b>Матрицалық түрі:</b> $AX = B$, мұндағы:</p>
+          <ul>
+            <li>$A = (a_{ij})_{m \\times n}$ — белгісіздердің коэффициенттерінен құралған негізгі матрица;</li>
+            <li>$X = (x_1, x_2, \\dots, x_n)^T$ — белгісіздер баған-матрицасы ($n \\times 1$);</li>
+            <li>$B = (b_1, b_2, \\dots, b_m)^T$ — бос мүшелер баған-матрицасы ($m \\times 1$).</li>
+          </ul>
+          <p><b>Кеңейтілген матрица ($\\bar{A}$ немесе $(A|B)$):</b> негізгі $A$ матрицасының оң жағына $B$ бос мүшелер бағанын тіркеп жазғанда шығатын $m \\times (n+1)$ өлшемді матрица:</p>
+          $$(A|B) = \\left(\\begin{array}{cccc|c} a_{11} & a_{12} & \\dots & a_{1n} & b_1 \\\\ \\vdots & \\vdots & \\ddots & \\vdots & \\vdots \\\\ a_{m1} & a_{m2} & \\dots & a_{mn} & b_m \\end{array}\\right)$$
+          <p><i>(Егер $B = O$ болса — біртекті, ал $B \\neq O$ болса — біртекті емес жүйе.)</i></p>
+        `
+      },
+      {
+        id: 11,
+        section: '1',
+        level: 'В',
+        q: 'САТЖ-ны шешудің Крамер әдісін түсіндіріңіз. Бұл әдісті кез келген жүйеге қолдануға бола ма (негізгі шарттары қандай)?',
+        a: `
+          <p><b>Мәні:</b> $n$ теңдеу мен $n$ белгісізден тұратын жүйенің белгісіздерін анықтауыштар қатынасы арқылы табу әдісі:</p>
+          $$x_i = \\frac{\\Delta_i}{\\Delta}, \\quad i = 1, 2, \\dots, n$$
+          <p>мұндағы $\\Delta = \\det A$ — жүйенің бас анықтауышы, ал $\\Delta_i$ — $\\Delta$ анықтауышының $i$-бағанын бос мүшелер бағаны $B$-мен алмастырғанда шығатын көмекші анықтауыш.</p>
+          <p><b>Қолдану шарттары:</b> кез келген жүйеге қолдануға болмайды. Міндетті шарттары:</p>
+          <ol>
+            <li><b>Квадрат жүйе болуы:</b> теңдеулер саны белгісіздер санына тең ($m = n$).</li>
+            <li><b>Ерекше емес болуы:</b> бас анықтауыш нөлге тең емес ($\\Delta \\neq 0$). Осы жағдайда жүйенің жалғыз шешімі бар.</li>
+          </ol>
+          <p>Егер $\\Delta = 0$ болса: барлық $\\Delta_i = 0$ болса — шешімдер саны шексіз көп болуы мүмкін (Гаусс әдісімен тексеріледі); кем дегенде бір $\\Delta_i \\neq 0$ болса — жүйенің шешімі жоқ (үйлесімсіз).</p>
+        `
+      },
+      {
+        id: 12,
+        section: '1',
+        level: 'В',
+        q: 'Жүйені кері матрица көмегімен шешу әдісінің формуласын қорытып көрсетіңіз.',
+        a: `
+          <p>$n$ теңдеу мен $n$ белгісізден тұратын ($m = n$, $\\det A \\neq 0$) жүйе $AX = B$ матрицалық түрінде берілсін.</p>
+          <p><b>Қорыту қадамдары:</b></p>
+          <ol>
+            <li>$\\det A \\neq 0$ болғандықтан, $A^{-1}$ кері матрицасы бар.</li>
+            <li>Теңдеудің екі жағын да сол жағынан $A^{-1}$ матрицасына көбейтеміз: $A^{-1}(AX) = A^{-1}B$.</li>
+            <li>Көбейтудің ассоциативтілік (терімділік) қасиетін қолданамыз: $(A^{-1}A)X = A^{-1}B$.</li>
+            <li>Кері матрица анықтамасы бойынша $A^{-1}A = E$, сондықтан $EX = A^{-1}B$.</li>
+            <li>Бірлік матрица (бейтарап элемент) қасиеті бойынша $EX = X$, нәтижесінде: $$X = A^{-1}B$$</li>
+          </ol>
+          <p><b>Маңызды ескерту:</b> матрицаларды көбейту коммутативті емес болғандықтан, $BA^{-1}$ деп жазуға болмайды.</p>
+        `
+      },
+      {
+        id: 13,
+        section: '1',
+        level: 'С',
+        q: 'САТЖ-ны шешудің Гаусс әдісінің (элементар түрлендірулер) мәні неде? Тікелей жүру және кері қайту кезеңдерін сипаттаңыз.',
+        a: `
+          <p><b>Мәні:</b> кеңейтілген $(A|B)$ матрицасына элементар жолдық түрлендірулер қолданып, жүйені оған эквивалент сатылы (үшбұрышты) жүйеге келтіру арқылы шешу әдісі. Бұл — кез келген ($m \\neq n$, $\\Delta = 0$) жүйеге қолдануға болатын ең әмбебап әдіс.</p>
+          <p><b>Элементар түрлендірулер:</b></p>
+          <ul>
+            <li>Екі жолдың (теңдеудің) орнын ауыстыру.</li>
+            <li>Бір жолды нөлден өзге кез келген санға көбейту.</li>
+            <li>Бір жолға басқа бір жолдың кез келген санға көбейтіндісін қосу.</li>
+          </ul>
+          <p><b>Тікелей жүру кезеңі:</b> элементар жолдық түрлендірулер арқылы белгісіздерді біртіндеп жойып, $(A|B)$ кеңейтілген матрицасын сатылы (үшбұрышты) түрге жеткізу.</p>
+          <p><b>Кері қайту кезеңі:</b> алынған сатылы жүйенің соңғы теңдеуінен соңғы белгісізді тауып, оны алдыңғы теңдеулерге біртіндеп қойып, қалған белгісіздерді төменнен жоғары қарай кері ретпен есептеу.</p>
+        `
+      },
+      {
+        id: 14,
+        section: '1',
+        level: 'С',
+        q: 'Кронекер-Капелли теоремасын тұжырымдаңыз. Жүйелердің жалғыз шешімі болуы, шексіз көп шешімі болуы немесе шешімі болмау шарттарын матрица рангі арқылы түсіндіріңіз.',
+        a: `
+          <p><b>Тұжырымдама:</b> САТЖ үйлесімді (кем дегенде бір шешімі бар) болуы үшін негізгі матрицаның рангі мен кеңейтілген матрицаның рангінің тең болуы қажет және жеткілікті: $\\text{rang } A = \\text{rang } (A|B)$.</p>
+          <p><b>Ранг бойынша шешімдердің жіктелуі (белгісіздер саны $n$ болсын):</b></p>
+          <ul>
+            <li><b>Шешімі жоқ (үйлесімсіз):</b> $\\text{rang } A < \\text{rang } (A|B)$ — бос мүшелер бағаны қосылғанда ранг өседі, яғни жүйеде қайшы теңдеу (мысалы, $0 = c$, $c \\neq 0$) пайда болады.</li>
+            <li><b>Жалғыз шешімі бар (анықталған жүйе):</b> $\\text{rang } A = \\text{rang } (A|B) = n$ — тәуелсіз теңдеулер саны белгісіздер санына дәл тең, еркін белгісіздер жоқ.</li>
+            <li><b>Шексіз көп шешімі бар (анықталмаған жүйе):</b> $\\text{rang } A = \\text{rang } (A|B) = r < n$ — тәуелсіз теңдеулер саны белгісіздер санынан кем; сондықтан $n - r$ еркін белгісіз болады, ал қалған $r$ базистік белгісіз солар арқылы өрнектеледі.</li>
+          </ul>
+        `
+      },
+      {
+        id: 15,
+        section: '1',
+        level: 'С',
+        q: 'Біртекті сызықтық теңдеулер жүйесі дегеніміз не? Оның әрдайым үйлесімді болу себебі неде? Іргелі шешімдер жүйесі (ФСР) қашан және қалай құрылады?',
+        a: `
+          <p><b>Біртекті САТЖ:</b> барлық бос мүшелері нөлге тең жүйе: $AX = O$.</p>
+          <p><b>Әрдайым үйлесімді болу себебі:</b> бос мүшелер бағаны $O$ болғандықтан $\\text{rang } A = \\text{rang } (A|O)$ шарты әрқашан орындалады және жүйенің әрдайым тривиалды (нөлдік) шешімі $X = (0, 0, \\dots, 0)^T$ бар.</p>
+          <p><b>Нөлдік емес (тривиалды емес) шешім шарты:</b> $r = \\text{rang } A < n$ болғанда (квадрат жүйе үшін $\\det A = 0$).</p>
+          <p><b>Іргелі шешімдер жүйесі (ФСР):</b> шексіз көп шешімі болғанда ($r = \\text{rang } A < n$) құрылады. Ол $n - r$ сызықтық тәуелсіз шешімнен $\\varphi_1, \\dots, \\varphi_{n-r}$ тұрады. Құру тәсілі: $n - r$ еркін белгісіздің әр қадамда біреуін 1-ге, қалғандарын 0-ге теңестіріп, базистік белгісіздерді есептейді. Жалпы шешім: $X = C_1\\varphi_1 + \\dots + C_{n-r}\\varphi_{n-r}$.</p>
+        `
+      },
+      {
+        id: 16,
+        section: '2',
+        level: 'А',
+        q: 'Вектор дегеніміз не? Коллинеар, компланар және тең векторлардың анықтамаларын беріңіз.',
+        a: `
+          <p><b>Вектор</b> ($\\vec{AB}$ немесе $\\vec{a}$): белгілі бір ұзындығы (модулі) мен бағыты бар бағытталған кесінді.</p>
+          <ul>
+            <li><b>Нөлдік вектор ($\\vec{0}$):</b> басы мен ұшы беттесетін вектор, ұзындығы 0, бағыты анықталмаған.</li>
+            <li><b>Бірлік вектор (орт $\\vec{e}$):</b> ұзындығы 1-ге тең вектор ($|\\vec{e}| = 1$).</li>
+            <li><b>Қарама-қарсы вектор ($-\\vec{a}$):</b> ұзындығы $\\vec{a}$-мен бірдей, бағыты қарама-қарсы.</li>
+            <li><b>Коллинеар векторлар ($\\vec{a} \\parallel \\vec{b}$):</b> бір түзудің бойында немесе өзара параллель түзулердің бойында жататын векторлар. (Нөлдік вектор кез келген вектормен коллинеар.)</li>
+            <li><b>Компланар векторлар:</b> бір жазықтықта немесе өзара параллель жазықтықтарда жататын векторлар. (Кез келген екі вектор әрдайым компланар.)</li>
+            <li><b>Тең векторлар ($\\vec{a} = \\vec{b}$):</b> ұзындықтары тең ($|\\vec{a}| = |\\vec{b}|$) және бағыттас векторлар.</li>
+          </ul>
+        `
+      },
+      {
+        id: 17,
+        section: '2',
+        level: 'А',
+        q: 'Векторларды геометриялық қосудың ережелерін (үшбұрыш және параллелограмм ережелері) сызып көрсетіңіз.',
+        a: `
+          <p><b>Үшбұрыш ережесі:</b> $\\vec{a} = \\vec{AB}$ векторының ұшына, $\\vec{b} = \\vec{BC}$ векторының басын тіркеп салсақ, қосынды вектор $\\vec{a}$-ның басынан $\\vec{b}$-ның ұшына бағытталған векторға тең: $\\vec{AB} + \\vec{BC} = \\vec{AC}$.</p>
+          <p><b>Параллелограмм ережесі:</b> ортақ $O$ нүктесінен шығатын $\\vec{OA} = \\vec{a}$ және $\\vec{OB} = \\vec{b}$ векторларына параллелограмм тұрғызсақ, қосынды вектор сол $O$ нүктесінен шығатын $\\vec{OC}$ диагоналіне тең: $\\vec{OA} + \\vec{OB} = \\vec{OC}$.</p>
+          <p><i>(Ал айырым $\\vec{a} - \\vec{b}$ ортақ нүктеден шыққанда $\\vec{b}$-ның ұшынан $\\vec{a}$-ның ұшына бағытталады.)</i></p>
+          <p><b>Векторларға амалдар қасиеттері:</b></p>
+          <ul>
+            <li>Қосудың коммутативтілігі (орын ауыстырымдылығы): $\\vec{a} + \\vec{b} = \\vec{b} + \\vec{a}$.</li>
+            <li>Қосудың ассоциативтілігі (терімділігі): $(\\vec{a} + \\vec{b}) + \\vec{c} = \\vec{a} + (\\vec{b} + \\vec{c})$.</li>
+            <li>Санға көбейтудің ассоциативтілігі: $\\lambda(\\mu\\vec{a}) = (\\lambda\\mu)\\vec{a}$.</li>
+            <li>Санға көбейтудің дистрибутивтілігі (үлестірімділігі): $\\lambda(\\vec{a} + \\vec{b}) = \\lambda\\vec{a} + \\lambda\\vec{b}$ және $(\\lambda + \\mu)\\vec{a} = \\lambda\\vec{a} + \\mu\\vec{a}$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 18,
+        section: '2',
+        level: 'А',
+        q: 'Тік бұрышты Декарттық координаттар жүйесіндегі вектордың координаттары қалай анықталады? Екі нүктенің A(x₁,y₁,z₁) және B(x₂,y₂,z₂) координаттары белгілі болса, AB векторының координаттары мен ұзындығын табу формуласын жазыңыз.',
+        a: `
+          <p><b>Анықталуы:</b> $Ox, Oy, Oz$ осьтерінің бағытындағы өзара перпендикуляр $\\vec{i}, \\vec{j}, \\vec{k}$ бірлік векторлары (орттар) бойынша кез келген вектор $\\vec{a} = a_x\\vec{i} + a_y\\vec{j} + a_z\\vec{k}$ түрінде жіктеледі; $a_x, a_y, a_z$ коэффициенттері — вектордың координаттары ($\\vec{a} = \\{a_x, a_y, a_z\\}$).</p>
+          <p><b>$\\vec{AB}$ векторының координаттары</b> (соңғы нүкте координаттарынан бастапқы нүкте координаттарын азайту):</p>
+          $$\\vec{AB} = \\{x_2 - x_1, \\; y_2 - y_1, \\; z_2 - z_1\\}$$
+          <p><b>$\\vec{AB}$ векторының ұзындығы (модулі):</b></p>
+          $$|\\vec{AB}| = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}$$
+          <p><b>Бағыттаушы косинустары:</b></p>
+          $$\\cos\\alpha = \\frac{a_x}{|\\vec{a}|}, \\quad \\cos\\beta = \\frac{a_y}{|\\vec{a}|}, \\quad \\cos\\gamma = \\frac{a_z}{|\\vec{a}|}$$
+          <p>мұндағы $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1$.</p>
+        `
+      },
+      {
+        id: 19,
+        section: '2',
+        level: 'В',
+        q: 'Векторлардың сызықты тәуелділігі және сызықты тәуелсіздігі деген не? Базис дегеніміз не?',
+        a: `
+          <p><b>Сызықты тәуелді векторлар:</b> $\\alpha_1\\vec{a}_1 + \\alpha_2\\vec{a}_2 + \\dots + \\alpha_k\\vec{a}_k = \\vec{0}$ теңдігі барлық $\\alpha_i$ бірдей нөлге тең емес жағдайда да ($\\sum_{i=1}^{k}|\\alpha_i| \\neq 0$) орындалатын векторлар. (Геометриялық мағынасы: 2 вектор — коллинеар, 3 вектор — компланар; 3D кеңістікте кез келген 4 вектор әрдайым сызықты тәуелді.)</p>
+          <p><b>Сызықты тәуелсіз векторлар:</b> $\\alpha_1\\vec{a}_1 + \\alpha_2\\vec{a}_2 + \\dots + \\alpha_k\\vec{a}_k = \\vec{0}$ теңдігі тек барлық $\\alpha_1 = \\alpha_2 = \\dots = \\alpha_k = 0$ болғанда ғана орындалатын векторлар.</p>
+          <p><b>Базис:</b> кеңістіктегі (немесе жазықтықтағы) кез келген векторды бірегей түрде сызықтық комбинация ретінде жіктеуге болатын реттелген сызықты тәуелсіз векторлар жүйесі (жазықтықта — 2, кеңістікте — 3 вектор).</p>
+        `
+      },
+      {
+        id: 20,
+        section: '2',
+        level: 'А',
+        q: 'Кесіндіні берілген қатынаста бөлу формуласын жазыңыз. Кесіндінің ортасының координаттары қалай табылады?',
+        a: `
+          <p>$A(x_1, y_1, z_1)$ және $B(x_2, y_2, z_2)$ нүктелерін қосатын кесіндіні $\\vec{AM} = \\lambda \\vec{MB}$ ($\\lambda \\neq -1$) қатынасында бөлетін $M(x, y, z)$ нүктесінің координаттары:</p>
+          $$x = \\frac{x_1 + \\lambda x_2}{1 + \\lambda}, \\quad y = \\frac{y_1 + \\lambda y_2}{1 + \\lambda}, \\quad z = \\frac{z_1 + \\lambda z_2}{1 + \\lambda}$$
+          <p><b>Кесіндінің ортасының координаттары</b> ($\\lambda = 1$ болғанда):</p>
+          $$x = \\frac{x_1 + x_2}{2}, \\quad y = \\frac{y_1 + y_2}{2}, \\quad z = \\frac{z_1 + z_2}{2}$$
+          <div class="example-box">
+            <p><b>Шағын мысал:</b> $A(1, 2, 3)$ және $B(5, 6, 7)$ кесіндісінің ортасы: $M\\left(\\frac{1+5}{2}, \\frac{2+6}{2}, \\frac{3+7}{2}\\right) = M(3, 4, 5)$.</p>
+          </div>
+        `
+      },
+      {
+        id: 21,
+        section: '2',
+        level: 'А',
+        q: 'Екі вектордың скаляр көбейтіндісінің анықтамасын және геометриялық мағынасын түсіндіріңіз. Екі вектордың перпендикулярлық (ортогональдік) шарты қандай?',
+        a: `
+          <p><b>Анықтама:</b> $\\vec{a}$ және $\\vec{b}$ векторларының скаляр көбейтіндісі деп олардың ұзындықтары (модульдері) мен арасындағы $\\varphi$ ($0^\\circ \\le \\varphi \\le 180^\\circ$) бұрышының косинусының көбейтіндісіне тең санды (скаляр шаманы) айтады:</p>
+          $$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cos\\varphi$$
+          <p><b>Геометриялық мағынасы:</b> скаляр көбейтінді бір вектордың ұзындығын екінші вектордың бағытына түсірілген ортогональ проекциясына көбейткенге тең:</p>
+          $$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot \\text{пр}_{\\vec{a}}\\vec{b} = |\\vec{b}| \\cdot \\text{пр}_{\\vec{b}}\\vec{a}$$
+          <p>Бұрыштың түрін анықтау: $\\vec{a} \\cdot \\vec{b} > 0 \\Rightarrow \\varphi$ сүйір бұрыш ($0^\\circ \\le \\varphi < 90^\\circ$); $\\vec{a} \\cdot \\vec{b} < 0 \\Rightarrow \\varphi$ доғал бұрыш ($90^\\circ < \\varphi \\le 180^\\circ$).</p>
+          <p><b>Негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Коммутативтілік (орын ауыстырымдылық) қасиеті: $\\vec{a} \\cdot \\vec{b} = \\vec{b} \\cdot \\vec{a}$.</li>
+            <li>Ассоциативтілік / біртектілік (санға көбейтумен үйлесімділік) қасиеті: $(\\lambda\\vec{a}) \\cdot \\vec{b} = \\vec{a} \\cdot (\\lambda\\vec{b}) = \\lambda(\\vec{a} \\cdot \\vec{b})$.</li>
+            <li>Дистрибутивтілік (үлестірімділік) қасиеті: $(\\vec{a} + \\vec{b}) \\cdot \\vec{c} = \\vec{a} \\cdot \\vec{c} + \\vec{b} \\cdot \\vec{c}$.</li>
+            <li>Оң анықталғандық (скаляр квадрат) қасиеті: $\\vec{a} \\cdot \\vec{a} = \\vec{a}^2 = |\\vec{a}|^2 \\ge 0$, бұдан вектордың ұзындығы: $|\\vec{a}| = \\sqrt{\\vec{a} \\cdot \\vec{a}}$.</li>
+          </ul>
+          <p><b>Перпендикулярлық (ортогональдік) шарты:</b> нөлдік емес $\\vec{a}$ және $\\vec{b}$ векторлары өзара перпендикуляр ($\\vec{a} \\perp \\vec{b}$, яғни $\\varphi = 90^\\circ$, $\\cos 90^\\circ = 0$) болуы үшін олардың скаляр көбейтіндісі нөлге тең болуы қажет және жеткілікті: $\\vec{a} \\cdot \\vec{b} = 0$.</p>
+        `
+      },
+      {
+        id: 22,
+        section: '2',
+        level: 'В',
+        q: 'Координаталық түрде берілген векторлардың скаляр көбейтіндісі қалай есептеледі? Оның көмегімен екі вектордың арасындағы бұрышты қалай табуға болады?',
+        a: `
+          <p><b>Координаталық формула:</b> егер тік бұрышты Декарттық базисте $\\vec{a} = \\{a_x, a_y, a_z\\}$ және $\\vec{b} = \\{b_x, b_y, b_z\\}$ болса, олардың скаляр көбейтіндісі сәйкес координаттарының көбейтінділерінің қосындысына тең:</p>
+          $$\\vec{a} \\cdot \\vec{b} = a_x b_x + a_y b_y + a_z b_z$$
+          <p><i>(Дәлелдемесі: базистік орттар үшін $\\vec{i}\\cdot\\vec{i} = \\vec{j}\\cdot\\vec{j} = \\vec{k}\\cdot\\vec{k} = 1$ және $\\vec{i}\\cdot\\vec{j} = \\vec{j}\\cdot\\vec{k} = \\vec{k}\\cdot\\vec{i} = 0$.)</i></p>
+          <p><b>Векторлар арасындағы $\\varphi$ бұрышын табу:</b> скаляр көбейтіндінің геометриялық ($\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\varphi$) және координаталық формулаларын теңестіріп, $\\cos\\varphi$-ны өрнектейміз:</p>
+          $$\\cos\\varphi = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|} = \\frac{a_x b_x + a_y b_y + a_z b_z}{\\sqrt{a_x^2 + a_y^2 + a_z^2} \\cdot \\sqrt{b_x^2 + b_y^2 + b_z^2}}$$
+          <p>Бұдан $\\varphi = \\arccos\\left(\\frac{a_x b_x + a_y b_y + a_z b_z}{\\sqrt{a_x^2 + a_y^2 + a_z^2}\\sqrt{b_x^2 + b_y^2 + b_z^2}}\\right)$.</p>
+          <div class="example-box">
+            <p><b>Шағын мысал:</b> $\\vec{a} = \\{1, 2, -2\\}$ және $\\vec{b} = \\{2, -1, 0\\}$ болса, $\\vec{a} \\cdot \\vec{b} = 1\\cdot 2 + 2\\cdot(-1) + (-2)\\cdot 0 = 2 - 2 + 0 = 0 \\Rightarrow$ векторлар өзара перпендикуляр ($\\varphi = 90^\\circ$).</p>
+          </div>
+        `
+      },
+      {
+        id: 23,
+        section: '2',
+        level: 'В',
+        q: 'Вектордың осьтегі проекциясы деген не? Оны скаляр көбейтінді арқылы өрнектеңіз.',
+        a: `
+          <p><b>Анықтама:</b> $\\vec{a} = \\vec{AB}$ векторының басы ($A$) мен ұшынан ($B$) $l$ осіне түсірілген перпендикулярлардың табандары ($A_1$ және $B_1$) арасындағы бағытталған кесіндінің алгебралық шамасы вектордың $l$ осіндегі проекциясы $\\text{пр}_l \\vec{a}$ деп аталады.</p>
+          <ul>
+            <li>Егер $\\vec{A_1B_1}$ ось бағытымен бағыттас болса — проекция оң (+);</li>
+            <li>Қарсы бағытталса — теріс (−);</li>
+            <li>Вектор оське перпендикуляр болса — нөлге (0) тең.</li>
+          </ul>
+          <p><b>Скаляр көбейтінді арқылы өрнектелуі:</b> егер $l$ осінің бағытымен бағыттас $\\vec{e}$ бірлік векторы ($|\\vec{e}| = 1$) берілсе:</p>
+          $$\\text{пр}_{\\vec{e}} \\vec{a} = \\vec{a} \\cdot \\vec{e} = |\\vec{a}|\\cos\\varphi$$
+          <p>Ал кез келген нөлдік емес $\\vec{b}$ векторының бағытындағы проекциясы:</p>
+          $$\\text{пр}_{\\vec{b}} \\vec{a} = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{b}|}$$
+          <p><b>Проекцияның негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Тең векторлардың проекциялары тең болады.</li>
+            <li>Аддитивтілік (қосынды проекциясы) қасиеті: $\\text{пр}_l(\\vec{a} + \\vec{b}) = \\text{пр}_l\\vec{a} + \\text{пр}_l\\vec{b}$.</li>
+            <li>Біртектілік (санға көбейту) қасиеті: $\\text{пр}_l(\\lambda\\vec{a}) = \\lambda \\cdot \\text{пр}_l\\vec{a}$.</li>
+          </ul>
+        `
+      },
+      {
+        id: 24,
+        section: '2',
+        level: 'В',
+        q: 'Екі вектордың векторлық көбейтіндісінің анықтамасы мен қасиеттерін атаңыз. Екі вектордың коллинеарлық шарты олардың векторлық көбейтіндісі арқылы қалай жазылады?',
+        a: `
+          <p><b>Анықтама:</b> $\\vec{a}$ және $\\vec{b}$ векторларының векторлық көбейтіндісі $[\\vec{a}, \\vec{b}]$ (немесе $\\vec{a} \\times \\vec{b}$) деп мына үш шартты қанағаттандыратын $\\vec{c}$ векторын айтады:</p>
+          <ol>
+            <li>Ұзындығы: $|\\vec{c}| = |[\\vec{a}, \\vec{b}]| = |\\vec{a}| \\cdot |\\vec{b}| \\sin\\varphi$ (мұндағы $\\varphi$ — векторлар арасындағы бұрыш).</li>
+            <li>$\\vec{c}$ векторы $\\vec{a}$ және $\\vec{b}$ векторларының әрқайсысына перпендикуляр ($\\vec{c} \\perp \\vec{a}$ және $\\vec{c} \\perp \\vec{b}$).</li>
+            <li>$\\vec{a}, \\vec{b}, \\vec{c}$ векторлары оң бағдарланған үштік құрайды (оң бұрғы ережесіне бағынады).</li>
+          </ol>
+          <p><b>Геометриялық мағынасы:</b> $|[\\vec{a}, \\vec{b}]|$ сандық мәні $\\vec{a}$ және $\\vec{b}$ векторларына тұрғызылған параллелограмның ауданына тең ($S_{\\text{пар}} = |[\\vec{a}, \\vec{b}]|$), ал оларға салынған үшбұрыштың ауданы $S_{\\triangle} = \\frac{1}{2}|[\\vec{a}, \\vec{b}]|$.</p>
+          <p><b>Координаталық формуласы:</b></p>
+          $$[\\vec{a}, \\vec{b}] = \\begin{vmatrix} \\vec{i} & \\vec{j} & \\vec{k} \\\\ a_x & a_y & a_z \\\\ b_x & b_y & b_z \\end{vmatrix} = (a_y b_z - a_z b_y)\\vec{i} - (a_x b_z - a_z b_x)\\vec{j} + (a_x b_y - a_y b_x)\\vec{k}$$
+          <p><b>Негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Антикоммутативтілік (орын ауыстырғанда таңба өзгеру) қасиеті: $[\\vec{a}, \\vec{b}] = -[\\vec{b}, \\vec{a}]$.</li>
+            <li>Біртектілік / ассоциативтілік (санға көбейтумен үйлесімділік) қасиеті: $[\\lambda\\vec{a}, \\vec{b}] = [\\vec{a}, \\lambda\\vec{b}] = \\lambda[\\vec{a}, \\vec{b}]$.</li>
+            <li>Дистрибутивтілік (үлестірімділік) қасиеті: $[\\vec{a} + \\vec{b}, \\vec{c}] = [\\vec{a}, \\vec{c}] + [\\vec{b}, \\vec{c}]$ және $[\\vec{a}, \\vec{b} + \\vec{c}] = [\\vec{a}, \\vec{b}] + [\\vec{a}, \\vec{c}]$.</li>
+            <li>Нөлдік өзіндік көбейтінді қасиеті: $[\\vec{a}, \\vec{a}] = \\vec{0}$.</li>
+          </ul>
+          <p><b>Коллинеарлық шарты:</b> нөлдік емес $\\vec{a}$ және $\\vec{b}$ векторлары коллинеар ($\\varphi = 0^\\circ$ немесе $\\varphi = 180^\\circ$, яғни $\\sin\\varphi = 0$) болуы үшін олардың векторлық көбейтіндісі нөлдік векторға тең болуы қажет және жеткілікті: $[\\vec{a}, \\vec{b}] = \\vec{0}$.</p>
+        `
+      },
+      {
+        id: 25,
+        section: '2',
+        level: 'С',
+        q: 'Үш вектордың аралас көбейтіндісі деген не? Үш вектордың компланарлық шартын аралас көбейтінді көмегімен түсіндіріңіз.',
+        a: `
+          <p><b>Анықтама:</b> $\\vec{a}, \\vec{b}, \\vec{c}$ векторларының аралас (векторлық-скаляр) көбейтіндісі деп алдымен $\\vec{a}$ мен $\\vec{b}$ векторларын векторлық көбейтіп, алынған $[\\vec{a}, \\vec{b}]$ векторын $\\vec{c}$ векторына скаляр көбейткенде шығатын санды айтады:</p>
+          $$\\vec{a}\\vec{b}\\vec{c} = [\\vec{a}, \\vec{b}] \\cdot \\vec{c}$$
+          <p><b>Координаталық формуласы:</b> векторлардың координаттарынан құрылған 3-ретті анықтауышқа тең:</p>
+          $$[\\vec{a}, \\vec{b}] \\cdot \\vec{c} = \\begin{vmatrix} a_x & a_y & a_z \\\\ b_x & b_y & b_z \\\\ c_x & c_y & c_z \\end{vmatrix}$$
+          <p><b>Геометриялық мағынасы:</b> аралас көбейтіндінің модулі осы үш векторға тұрғызылған параллелепипедтің көлеміне тең ($V_{\\text{пар}} = |[\\vec{a}, \\vec{b}] \\cdot \\vec{c}|$), ал үшбұрышты пирамиданың (тетраэдрдің) көлемі: $V_{\\text{пир}} = \\frac{1}{6}|[\\vec{a}, \\vec{b}] \\cdot \\vec{c}|$.</p>
+          <p><b>Негізгі қасиеттері:</b></p>
+          <ul>
+            <li>Циклдік орын ауыстырымдылық (инварианттылық) қасиеті: $[\\vec{a}, \\vec{b}]\\cdot\\vec{c} = [\\vec{b}, \\vec{c}]\\cdot\\vec{a} = [\\vec{c}, \\vec{a}]\\cdot\\vec{b}$.</li>
+            <li>Антисимметриялылық (екі вектордың орнын ауыстырғанда таңба өзгеру) қасиеті: $[\\vec{a}, \\vec{b}]\\cdot\\vec{c} = -[\\vec{b}, \\vec{a}]\\cdot\\vec{c}$.</li>
+            <li>Сызықтық (аддитивтілік және біртектілік) қасиеттері: $[\\vec{a}_1 + \\vec{a}_2, \\vec{b}]\\cdot\\vec{c} = [\\vec{a}_1, \\vec{b}]\\cdot\\vec{c} + [\\vec{a}_2, \\vec{b}]\\cdot\\vec{c}$ және $[\\lambda\\vec{a}, \\vec{b}]\\cdot\\vec{c} = \\lambda([\\vec{a}, \\vec{b}]\\cdot\\vec{c})$.</li>
+          </ul>
+          <p><b>Компланарлық шарты:</b> егер үш вектор компланар болса (бір жазықтықта жатса), оларға тұрғызылған параллелепипед жазықталып, көлемі нөлге айналады. Сондықтан үш вектордың компланарлық шарты: $[\\vec{a}, \\vec{b}] \\cdot \\vec{c} = 0$.</p>
+        `
+      },
+      {
+        id: 26,
+        section: '2',
+        level: 'А',
+        q: 'Жазықтықтағы түзудің жалпы теңдеуін (Ax+By+C=0) жазыңыз. Ондағы A мен B коэффициенттерінің геометриялық мағынасы (нормаль вектор) қандай?',
+        a: `
+          <p><b>Жалпы теңдеуі:</b></p>
+          $$Ax + By + C = 0 \\quad (A^2 + B^2 \\neq 0)$$
+          <p>мұндағы $A, B, C$ — нақты сандар ($A$ мен $B$ бірдей нөлге тең емес).</p>
+          <p><b>$A$ мен $B$ коэффициенттерінің геометриялық мағынасы:</b> $\\vec{n} = \\{A, B\\}$ векторы түзуге перпендикуляр (нормаль) вектор болып табылады. Себебі түзуде жатқан кез келген $M_0(x_0, y_0)$ және $M(x, y)$ нүктелері үшін $\\vec{M_0M} = \\{x - x_0, y - y_0\\}$ векторы $\\vec{n} = \\{A, B\\}$ векторымен ортогональ: $\\vec{n} \\cdot \\vec{M_0M} = A(x - x_0) + B(y - y_0) = 0 \\Rightarrow Ax + By + C = 0$ (мұндағы $C = -Ax_0 - By_0$).</p>
+          <p><b>Жалпы теңдеудің дербес жағдайлары:</b></p>
+          <ul>
+            <li>$C = 0 \\Rightarrow Ax + By = 0$ — түзу координат басы $O(0, 0)$ арқылы өтеді.</li>
+            <li>$A = 0 \\Rightarrow By + C = 0 \\Rightarrow y = -\\frac{C}{B}$ — түзу $Ox$ осіне параллель (горизонталь).</li>
+            <li>$B = 0 \\Rightarrow Ax + C = 0 \\Rightarrow x = -\\frac{C}{A}$ — түзу $Oy$ осіне параллель (вертикаль).</li>
+          </ul>
+        `
+      },
+      {
+        id: 27,
+        section: '2',
+        level: 'В',
+        q: 'Түзудің бұрыштық коэффициенті бар теңдеуі (y=kx+b) мен кесінділік теңдеуін сипаттаңыз. Берілген M₀(x₀,y₀) нүктесі арқылы өтетін және бағыттаушы векторы s={l,m} болатын түзудің канондық теңдеуі қандай?',
+        a: `
+          <p><b>Бұрыштық коэффициенті бар теңдеу:</b> $y = kx + b$</p>
+          <ul>
+            <li>$k = \\text{tg}\\,\\alpha$ — бұрыштық коэффициент (түзудің $Ox$ осінің оң бағытымен жасайтын $\\alpha$ бұрышының тангенсі).</li>
+            <li>$b$ — түзудің $Oy$ осінен қиып өтетін бағытталған кесіндісі (түзу $Oy$ осін $(0, b)$ нүктесінде қияды).</li>
+            <li><i>(Жалпы теңдеуден алынуы: $B \\neq 0$ болғанда $k = -\\frac{A}{B}$, $b = -\\frac{C}{B}$.)</i></li>
+          </ul>
+          <p><b>Кесінділік теңдеу:</b> $\\frac{x}{a} + \\frac{y}{b} = 1$</p>
+          <ul>
+            <li>$a$ және $b$ ($a \\neq 0, b \\neq 0$) — түзудің сәйкесінше $Ox$ және $Oy$ осьтерінен қиып өтетін бағытталған кесінділерінің шамалары.</li>
+            <li>Түзу координат осьтерін $(a, 0)$ және $(0, b)$ нүктелерінде қияды. Бұл теңдеу түзудің графигін тез салуға өте ыңғайлы.</li>
+          </ul>
+          <p><b>Канондық теңдеу:</b> $M_0(x_0, y_0)$ нүктесі арқылы өтетін және $\\vec{s} = \\{l, m\\}$ бағыттаушы векторына параллель түзу үшін ($l \\neq 0, m \\neq 0$):</p>
+          $$\\frac{x - x_0}{l} = \\frac{y - y_0}{m}$$
+          <p><i>(Геометриялық мағынасы: түзуде жатқан кез келген $M(x, y)$ нүктесі үшін $\\vec{M_0M} = \\{x - x_0, y - y_0\\}$ векторы $\\vec{s} = \\{l, m\\}$ векторымен коллинеар, сондықтан координаттары пропорционал. Егер $l = 0$ болса — $x = x_0$; $m = 0$ болса — $y = y_0$.)</i></p>
+        `
+      },
+      {
+        id: 28,
+        section: '2',
+        level: 'В',
+        q: 'Бір нүктеден өтетін түзулер шоғының теңдеуі және берілген екі нүкте арқылы өтетін түзудің теңдеуін жазыңыз.',
+        a: `
+          <p><b>Бір $M_0(x_0, y_0)$ нүктесі арқылы өтетін түзулер шоғының теңдеуі:</b></p>
+          $$y - y_0 = k(x - x_0)$$
+          <p>Мұндағы $k$ — кез келген нақты сан (параметр); $k$-ның әрбір мәніне $M_0$ нүктесі арқылы өтетін белгілі бір түзу сәйкес келеді. Бұл теңдеу вертикаль $x = x_0$ түзуінен басқа барлық түзулерді қамтиды (вертикаль түзуді қоса алғанда, шоқ теңдеуі $A(x - x_0) + B(y - y_0) = 0$ түрінде жазылады).</p>
+          <p><b>Екі $M_1(x_1, y_1)$ және $M_2(x_2, y_2)$ нүктелері арқылы өтетін түзудің теңдеуі</b> ($x_1 \\neq x_2, y_1 \\neq y_2$):</p>
+          $$\\frac{x - x_1}{x_2 - x_1} = \\frac{y - y_1}{y_2 - y_1}$$
+          <p><i>(Бұл $M_1$ нүктесі арқылы өтетін және бағыттаушы векторы $\\vec{s} = \\vec{M_1M_2} = \\{x_2 - x_1, y_2 - y_1\\}$ болатын канондық теңдеудің дербес түрі.)</i></p>
+        `
+      },
+      {
+        id: 29,
+        section: '2',
+        level: 'С',
+        q: 'Жазықтықтағы екі түзудің арасындағы бұрышты табу формуласын (y=k₁x+b₁ және y=k₂x+b₂ түрлері үшін) көрсетіңіз. Түзулердің параллельдік және перпендикулярлық шарттарын бұрыштық коэффициенттер арқылы тұжырымдаңыз.',
+        a: `
+          <p><b>Екі түзу арасындағы бұрыш:</b> $y = k_1x + b_1$ ($k_1 = \\text{tg}\\,\\alpha_1$) және $y = k_2x + b_2$ ($k_2 = \\text{tg}\\,\\alpha_2$) түзулерінің арасындағы $\\varphi$ сүйір бұрышы:</p>
+          $$\\text{tg}\\,\\varphi = \\left|\\frac{k_2 - k_1}{1 + k_1k_2}\\right| \\quad (1 + k_1k_2 \\neq 0)$$
+          <p>Бұдан $\\varphi = \\text{arctg}\\left|\\frac{k_2 - k_1}{1 + k_1k_2}\\right|$.</p>
+          <p><b>Параллельдік шарты:</b> екі түзу өзара параллель болуы ($\\varphi = 0^\\circ \\Rightarrow \\text{tg}\\,\\varphi = 0$) үшін олардың бұрыштық коэффициенттері тең болуы қажет және жеткілікті: $k_1 = k_2$ (бөлек параллель болу үшін $b_1 \\neq b_2$; ал $b_1 = b_2$ болса — түзулер беттеседі).</p>
+          <p><b>Перпендикулярлық шарты:</b> екі түзу өзара перпендикуляр болуы ($\\varphi = 90^\\circ$, яғни бөлшектің бөлімі $1 + k_1k_2 = 0$) үшін олардың бұрыштық коэффициенттерінің көбейтіндісі $-1$-ге тең болуы қажет және жеткілікті: $k_1 \\cdot k_2 = -1$ немесе $k_2 = -\\frac{1}{k_1}$.</p>
+          <p><i>(Салыстыру үшін жалпы теңдеулер $A_1x + B_1y + C_1 = 0$ және $A_2x + B_2y + C_2 = 0$ үшін: параллельдік $\\frac{A_1}{A_2} = \\frac{B_1}{B_2} \\neq \\frac{C_1}{C_2}$; перпендикулярлық $A_1A_2 + B_1B_2 = 0$.)</i></p>
+        `
+      },
+      {
+        id: 30,
+        section: '2',
+        level: 'С',
+        q: 'Берілген M₀(x₀,y₀) нүктесінен Ax+By+C=0 түзуіне дейінгі қашықтықты табу формуласын жазыңыз және оның қолданылуын түсіндіріңіз.',
+        a: `
+          <p><b>Формуласы:</b> $M_0(x_0, y_0)$ нүктесінен $Ax + By + C = 0$ түзуіне дейінгі $d$ қашықтығы (перпендикуляр ұзындығы):</p>
+          $$d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$$
+          <ul>
+            <li>Алымында — нүктенің координаттарын түзудің жалпы теңдеуіне қойғандағы өрнектің абсолют шамасы (модулі, себебі қашықтық әрдайым теріс емес).</li>
+            <li>Бөлімінде — түзудің нормаль векторы $\\vec{n} = \\{A, B\\}$-ның ұзындығы ($|\\vec{n}| = \\sqrt{A^2 + B^2}$).</li>
+          </ul>
+          <p><b>Қолданылуы:</b></p>
+          <ul>
+            <li>Нүктенің түзуде жататынын ($d = 0$) немесе түзуден қандай қашықтықта орналасқанын тексеру.</li>
+            <li>Үшбұрыштың, параллелограмның, ромбтың, трапецияның биіктігін табу (бір төбесінен қарсы қабырға жатқан түзуге дейінгі қашықтық).</li>
+            <li>Параллель түзулердің арақашықтығын есептеу (бірінші түзудегі кез келген нүктеден екінші түзуге дейінгі қашықтық).</li>
+            <li>Шеңбер мен түзудің өзара орналасуын анықтау: центрден түзуге дейінгі қашықтық $d < R$ болса — қияды, $d = R$ болса — жанасады, $d > R$ болса — қиылыспайды.</li>
+          </ul>
+          <div class="example-box">
+            <p><b>Шағын мысал:</b> $M_0(1, 2)$ нүктесінен $3x + 4y - 1 = 0$ түзуіне дейінгі қашықтық:</p>
+            $$d = \\frac{|3\\cdot 1 + 4\\cdot 2 - 1|}{\\sqrt{3^2 + 4^2}} = \\frac{|3 + 8 - 1|}{\\sqrt{25}} = \\frac{10}{5} = 2$$
+          </div>
+        `
+      }
+    ];
+
+    let state = {
+      status: {},
+      tickets: [],
+      currentTicketIndex: 0,
+      theme: 'dark'
+    };
+
+    function buildDefaultTickets() {
+      const pairs = [];
+      for (let i = 0; i < QUESTIONS.length; i += 2) {
+        pairs.push([QUESTIONS[i].id, QUESTIONS[i + 1].id]);
+      }
+      return pairs;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.status = parsed.status || {};
+          state.tickets = Array.isArray(parsed.tickets) && parsed.tickets.length === 15
+            ? parsed.tickets
+            : buildDefaultTickets();
+          state.currentTicketIndex = typeof parsed.currentTicketIndex === 'number'
+            ? parsed.currentTicketIndex
+            : 0;
+          state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+        } else {
+          state.tickets = buildDefaultTickets();
+        }
+      } catch (e) {
+        state.tickets = buildDefaultTickets();
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+      document.querySelectorAll('.theme-icon').forEach(el => {
+        el.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toastMessage');
+      if (!t || !m) return;
+      m.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-3');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const mastered = QUESTIONS.filter(q => state.status[q.id] === 'mastered').length;
+      const review = QUESTIONS.filter(q => state.status[q.id] === 'review').length;
+      const unvisited = total - mastered - review;
+
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statReview').textContent = review;
+      document.getElementById('statUnvisited').textContent = unvisited;
+
+      document.getElementById('barMastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('barReview').style.width = `${(review / total) * 100}%`;
+
+      const badge = document.getElementById('reviewBadge');
+      if (review > 0) {
+        badge.textContent = review;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition'
+          : 'tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition';
+      });
+
+      if (tab === 'ticket') renderTicket();
+      if (tab === 'bank') renderBankTab();
+      if (tab === 'review') renderReviewTab();
+    }
+
+    function setQuestionStatus(id, statusVal) {
+      if (state.status[id] === statusVal) delete state.status[id];
+      else state.status[id] = statusVal;
+      saveState();
+      updateStats();
+      renderTicket();
+      renderBankTab();
+      renderReviewTab();
+    }
+
+    function toggleAnswer(key) {
+      const ans = document.getElementById(`ans-${key}`);
+      const btn = document.getElementById(`btn-${key}`);
+      if (!ans || !btn) return;
+      const hidden = ans.classList.toggle('hidden');
+      btn.innerHTML = hidden ? '👁 Жауабын көрсету' : '🙈 Жауабын жасыру';
+      if (!hidden) renderMath(ans);
+    }
+
+    function copyAnswer(id) {
+      const q = QUESTIONS.find(x => x.id === id);
+      if (!q) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = q.a;
+      const text = `Сұрақ №${q.id}: ${q.q}\n\nЖауабы:\n${tmp.textContent}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Сұрақ пен жауап көшірілді');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildCard(label, qObj, key, openByDefault) {
+      const st = state.status[qObj.id];
+      const masterCls = st === 'mastered'
+        ? 'bg-emerald-600 text-white border-emerald-600'
+        : 'border-emerald-500/30 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20';
+      const reviewCls = st === 'review'
+        ? 'bg-amber-500 text-white border-amber-500'
+        : 'border-amber-500/30 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20';
+
+      return `
+        <article id="card-${key}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${label}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${qObj.level} деңгейі</span>
+            </div>
+            <span class="text-xs text-slate-400">№${qObj.id}</span>
+          </div>
+
+          <h3 class="math-content text-base sm:text-lg font-bold leading-snug">${qObj.q}</h3>
+
+          <div id="ans-${key}" class="answer-body math-content ${openByDefault ? '' : 'hidden'} pt-3 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            ${qObj.a}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-${key}" onclick="toggleAnswer('${key}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ${openByDefault ? '🙈 Жауабын жасыру' : '👁 Жауабын көрсету'}
+              </button>
+              <button onclick="copyAnswer(${qObj.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                📋 Жауабын көшіру
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setQuestionStatus(${qObj.id}, 'mastered')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${masterCls}">
+                ✓ Меңгердім
+              </button>
+              <button onclick="setQuestionStatus(${qObj.id}, 'review')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${reviewCls}">
+                ↻ Қате
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectTicket(idx) {
+      if (idx < 0 || idx >= state.tickets.length) return;
+      state.currentTicketIndex = idx;
+      saveState();
+      renderTicket();
+    }
+
+    function prevTicket() {
+      selectTicket((state.currentTicketIndex - 1 + state.tickets.length) % state.tickets.length);
+    }
+
+    function nextTicket() {
+      selectTicket((state.currentTicketIndex + 1) % state.tickets.length);
+    }
+
+    function shuffleAllTickets() {
+      const ids = QUESTIONS.map(q => q.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      const nextTickets = [];
+      for (let i = 0; i < ids.length; i += 2) {
+        nextTickets.push([ids[i], ids[i + 1]]);
+      }
+      state.tickets = nextTickets;
+      state.currentTicketIndex = 0;
+      saveState();
+      renderTicket();
+      showToast('15 билет жаңадан араластырылды');
+    }
+
+    function renderTicket() {
+      if (!state.tickets.length) state.tickets = buildDefaultTickets();
+      const idx = state.currentTicketIndex;
+      const lbl = document.getElementById('ticketNumberLabel');
+      if (lbl) lbl.textContent = `Билет #${idx + 1}`;
+
+      const grid = document.getElementById('ticketGrid');
+      if (grid) {
+        grid.innerHTML = state.tickets.map((pair, i) => {
+          const active = i === idx;
+          const allMastered = pair.every(id => state.status[id] === 'mastered');
+          const hasReview = pair.some(id => state.status[id] === 'review');
+          let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+          if (allMastered) cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+          else if (hasReview) cls = 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300';
+          if (active) cls = 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/25';
+          return `<button onclick="selectTicket(${i})" class="h-10 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">№${i + 1}</button>`;
+        }).join('');
+      }
+
+      const container = document.getElementById('ticketCardsContainer');
+      if (!container) return;
+      const pair = state.tickets[idx] || [];
+      container.innerHTML = pair.map((id, pIdx) => {
+        const q = QUESTIONS.find(x => x.id === id);
+        if (!q) return '';
+        return buildCard(`Билет #${idx + 1} · ${pIdx + 1}-сұрақ`, q, `t-${idx}-${q.id}`, true);
+      }).join('');
+      renderMath(container);
+    }
+
+    function jumpToQuestion(id) {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterSection').value = 'all';
+      document.getElementById('filterLevel').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      renderBankTab();
+      const card = document.getElementById(`card-b-${id}`);
+      if (card) {
+        const ans = document.getElementById(`ans-b-${id}`);
+        const btn = document.getElementById(`btn-b-${id}`);
+        if (ans && ans.classList.contains('hidden')) {
+          ans.classList.remove('hidden');
+          if (btn) btn.innerHTML = '🙈 Жауабын жасыру';
+          renderMath(ans);
+        }
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderBankTab() {
+      const grid = document.getElementById('questionGrid');
+      grid.innerHTML = QUESTIONS.map(q => {
+        const st = state.status[q.id];
+        let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+        if (st === 'mastered') cls = 'bg-emerald-500 text-white border-emerald-600 shadow-sm shadow-emerald-500/20';
+        if (st === 'review') cls = 'bg-amber-500 text-white border-amber-600 shadow-sm shadow-amber-500/20';
+        return `<button onclick="jumpToQuestion(${q.id})" class="h-11 sm:h-12 rounded-xl border font-bold text-sm transition active:scale-95 ${cls}">${q.id}</button>`;
+      }).join('');
+
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const sec = document.getElementById('filterSection').value;
+      const lvl = document.getElementById('filterLevel').value;
+      const stat = document.getElementById('filterStatus').value;
+
+      const filtered = QUESTIONS.filter(q => {
+        if (sec !== 'all' && q.section !== sec) return false;
+        if (lvl !== 'all' && q.level !== lvl) return false;
+        const st = state.status[q.id] || 'unvisited';
+        if (stat !== 'all' && st !== stat) return false;
+        if (query && !q.q.toLowerCase().includes(query) && !q.a.toLowerCase().includes(query) && !String(q.id).includes(query)) {
+          return false;
+        }
+        return true;
+      });
+
+      const listContainer = document.getElementById('bankListContainer');
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            Іздеу шартына сәйкес сұрақ табылмады.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(q => buildCard(`Сұрақ №${q.id}`, q, `b-${q.id}`, false)).join('');
+      renderMath(listContainer);
+    }
+
+    function renderReviewTab() {
+      const container = document.getElementById('reviewListContainer');
+      const items = QUESTIONS.filter(q => state.status[q.id] === 'review');
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-lg font-bold">Қателер тізімі бос!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Қазір «Қате / Қайталау» деп белгіленген сұрақ жоқ.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(q => buildCard('Қайталау сұрағы', q, `r-${q.id}`, false)).join('');
+      renderMath(container);
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetProgress() {
+      state.status = {};
+      state.tickets = buildDefaultTickets();
+      state.currentTicketIndex = 0;
+      saveState();
+      updateStats();
+      closeResetModal();
+      renderTicket();
+      renderBankTab();
+      renderReviewTab();
+      showToast('Прогресс толық тазартылды');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+      switchTab('ticket');
+      renderTicket();
+    });
+  </script>
+</body>
+</html>
