@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="kk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вышмат — сессия билет тренажері</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.45rem 0.25rem;
+      margin: 0.6rem 0 !important;
+    }
+    .math-content .katex {
+      font-size: 1.04em;
+    }
+    .answer-body p {
+      margin-bottom: 0.55rem;
+    }
+    .answer-body ul, .answer-body ol {
+      margin: 0.4rem 0 0.7rem 1.35rem;
+      space-y: 0.25rem;
+    }
+    .answer-body ul {
+      list-style-type: disc;
+    }
+    .answer-body ol {
+      list-style-type: decimal;
+    }
+    .answer-body li {
+      margin-bottom: 0.3rem;
+      line-height: 1.6;
+    }
+    .example-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border-left: 3px solid #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/25 shrink-0">
+            ∑
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+              Вышмат — сессия билет тренажері
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Сызықтық алгебра және аналитикалық геометрия элементтері (толық 30 сұрақ)
+            </p>
+          </div>
+        </div>
+
+        <button onclick="toggleTheme()" title="Қараңғы / Жарық режим" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span class="theme-icon text-sm">☀️</span>
+        </button>
+      </div>
+
+      <!-- Stats + Reset + Theme -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Меңгердім: <strong id="statMastered">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Қате: <strong id="statReview">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            Өтілмеген: <strong id="statUnvisited">30</strong>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+            Прогресті тазарту
+          </button>
+          <button onclick="toggleTheme()" title="Қараңғы / Жарық режим" class="hidden lg:inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span class="theme-icon text-sm">☀️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto border-t border-slate-100 dark:border-slate-800/60">
+      <button onclick="switchTab('ticket')" data-tab="ticket" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        🎫 Билет генераторы
+      </button>
+      <button onclick="switchTab('bank')" data-tab="bank" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        📚 Барлық 30 сұрақ
+      </button>
+      <button onclick="switchTab('review')" data-tab="review" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition">
+        ↻ Қателермен жұмыс <span id="reviewBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR (stacked: mastered + review + unvisited) -->
+  <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 flex overflow-hidden">
+    <div id="barMastered" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+    <div id="barReview" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%;"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: TICKET GENERATOR ==================== -->
+    <section id="tab-ticket" class="tab-panel animate-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="ticketNumberLabel" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              Билет #1
+            </span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              15 билет × 2 сұрақ = 30 сұрақ (қайталанбайды)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+            Кез келген билетті (1–15) таңдаңыз немесе барлық 30 сұрақты жаңадан араластырып 15 билет құрыңыз.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="prevTicket()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            ←
+          </button>
+          <button onclick="nextTicket()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            →
+          </button>
+          <button onclick="shuffleAllTickets()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/25 transition active:scale-[0.98]">
+            🔀 15 билетті араластыру
+          </button>
+        </div>
+      </div>
+
+      <!-- 1–15 Билеттер торы -->
+      <div id="ticketGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="ticketCardsContainer" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ALL 30 QUESTIONS ==================== -->
+    <section id="tab-bank" class="tab-panel hidden animate-fade space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Барлық 30 сұрақ</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Бөлім, деңгей немесе мәртебе бойынша сүзгіден өткізіңіз. Нөмірді басып, сұраққа тікелей өтіңіз.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></span> Өтілмеген</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Меңгердім</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Қате / Қайталау</span>
+        </div>
+      </div>
+
+      <!-- 1-30 Status Grid -->
+      <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="searchInput" type="text" oninput="renderBankTab()" placeholder="Сұрақ немесе формула іздеу..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+          <select id="filterSection" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық бөлімдер</option>
+            <option value="1">І БӨЛІМ. Матрицалар және САТЖ (1–15)</option>
+            <option value="2">ІІ БӨЛІМ. Векторлар және түзулер (16–30)</option>
+          </select>
+
+          <select id="filterLevel" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық деңгейлер</option>
+            <option value="А">А деңгейі</option>
+            <option value="В">В деңгейі</option>
+            <option value="С">С деңгейі</option>
+          </select>
+
+          <select id="filterStatus" onchange="renderBankTab()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық мәртебелер</option>
+            <option value="unvisited">Өтілмеген</option>
+            <option value="mastered">Меңгердім</option>
+            <option value="review">Қате / Қайталау</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Full Questions List -->
+      <div id="bankListContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MISTAKE REVIEW ==================== -->
+    <section id="tab-review" class="tab-panel hidden animate-fade space-y-6">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight">Қателермен жұмыс</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          «Қате / Қайталау» деп белгіленген сұрақтар осы жерде жиналады.
+        </p>
+      </div>
+      <div id="reviewListContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    Вышмат — сессия билет тренажері · Барлық 30 сұрақ бастапқы документтен сөзбе-сөз алынған · Прогресс localStorage-да сақталады
+  </footer>
+
+  <!-- RESET MODAL -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center text-lg font-bold">!</div>
+        <h3 class="text-lg font-bold">Прогресті тазарту керек пе?</h3>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        Барлық меңгерілген сұрақтар, қайталау тізімі және билет есептегіші нөлденеді.
+      </p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Болдырмау
+        </button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+          Иә, тазарту
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toastMessage" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE, THEME & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'vyshmat_trainer_15_tickets_v1';
+    const QUESTIONS = [
+      { id: 1, section: '1', level: 'А', q: 'Матрица дегеніміз не? Оның өлшемі қалай анықталады? Негізгі түрлерін атаңыз.', a: '<p><b>Матрица</b> — $m$ жол мен $n$ бағаннан тұратын сандардың тікбұрышты кестесі. Өлшемі $m \\times n$.</p><p>Негізгі түрлері: <b>квадрат</b> ($m=n$), <b>диагональ</b>, <b>бірлік</b> ($E$), <b>нөлдік</b> ($O$).</p>' },
+      { id: 2, section: '1', level: 'А', q: 'Екі матрицаны қосу/азайту шарты және санға көбейту ережесі.', a: '<p>Тек өлшемдері бірдей ($m \\times n$) матрицаларды ғана қосуға/азайтуға болады: $(A \\pm B)_{ij} = a_{ij} \\pm b_{ij}$.</p><p>Санға көбейту: $(\\lambda A)_{ij} = \\lambda a_{ij}$.</p>' },
+      { id: 3, section: '1', level: 'В', q: 'Екі матрицаны көбейту шарты қандай? $AB=BA$ әрдайым орындала ма?', a: '<p>$A$ ($m \\times k$) матрицасының баған саны $B$ ($k \\times n$) матрицасының жол санына тең болуы керек. Нәтиже өлшемі: $m \\times n$.</p><p>Орын ауыстырымдылық жалпы жағдайда <b>орындалмайды</b> ($AB \\neq BA$).</p>' },
+      { id: 4, section: '1', level: 'А', q: 'Транспонирленген, симметриялы және қисық симметриялы матрицалар.', a: '<p><b>Транспонирлеу ($A^T$):</b> жолдар мен бағандарды ауыстыру.</p><p><b>Симметриялы:</b> $A^T = A$. <b>Қисық симметриялы:</b> $A^T = -A$ (бас диагональ элементтері 0).</p>' },
+      { id: 5, section: '1', level: 'А', q: 'Квадрат матрицаның анықтауышы (2- және 3-ретті).', a: '<p>2-ретті: $\\begin{vmatrix}a_{11}&a_{12}\\\\a_{21}&a_{22}\\end{vmatrix}=a_{11}a_{22}-a_{12}a_{21}$.</p><p>3-ретті: үшбұрыш және Саррюс ережелері бойынша есептеледі.</p>' },
+      { id: 6, section: '1', level: 'В', q: 'Анықтауыштардың негізгі қасиеттері және нөлге тең болу шарттары.', a: '<p>$\\det(A^T)=\\det A$, екі жолды ауыстырғанда таңба өзгереді, $\\det(AB)=\\det A\\det B$.</p><p>Бір жол нөл, екі жол тең немесе пропорционал болса, анықтауыш <b>0</b>.</p>' },
+      { id: 7, section: '1', level: 'А', q: 'Минор ($M_{ij}$) және алгебралық толықтауыш ($A_{ij}$).', a: '<p>$M_{ij}$ — $i$-жол мен $j$-бағанды сызғанда қалатын $(n-1)$-ретті анықтауыш.</p><p>Байланысы: $A_{ij} = (-1)^{i+j} M_{ij}$.</p>' },
+      { id: 8, section: '1', level: 'В', q: 'Кері матрица ($A^{-1}$), ерекше және ерекше емес матрицалар.', a: '<p>$AA^{-1}=A^{-1}A=E$. Тек ерекше емес ($\\det A \\neq 0$) матрицада ғана бар: $A^{-1} = \\frac{1}{\\det A}\\tilde{A}^T$.</p>' },
+      { id: 9, section: '1', level: 'В', q: 'Матрицаның рангі және оны табу әдістері.', a: '<p>Нөлден өзге ең үлкен минордың реті. Минорлар әдісі және Гаусс әдісі (сатылы түрдегі нөлдік емес жолдар саны) арқылы табылады.</p>' },
+      { id: 10, section: '1', level: 'А', q: 'САТЖ матрицалық түрі ($AX=B$) және кеңейтілген матрица.', a: '<p>$A$ — коэффициенттер матрицасы, $X$ — белгісіздер, $B$ — бос мүшелер бағаны. Кеңейтілген матрица: $(A|B)$.</p>' },
+      { id: 11, section: '1', level: 'В', q: 'Крамер әдісі және оны қолдану шарттары.', a: '<p>Шарттары: $m=n$ және $\\Delta = \\det A \\neq 0$. Шешімі: $x_i = \\frac{\\Delta_i}{\\Delta}$.</p>' },
+      { id: 12, section: '1', level: 'В', q: 'Жүйені кері матрица көмегімен шешу формуласы.', a: '<p>$AX=B$ теңдеуінің екі жағын сол жағынан $A^{-1}$-ге көбейтеміз: $X = A^{-1}B$.</p>' },
+      { id: 13, section: '1', level: 'С', q: 'Гаусс әдісі: тікелей жүру және кері қайту.', a: '<p>Тікелей жүріс — элементар жолдық түрлендірулермен сатылы түрге келтіру. Кері қайту — белгісіздерді төменнен жоғары қарай табу.</p>' },
+      { id: 14, section: '1', level: 'С', q: 'Кронекер-Капелли теоремасы.', a: '<p>Үйлесімді болу шарты: $\\text{rang }A = \\text{rang}(A|B)$. Егер $r=n$ — жалғыз шешім, $r<n$ — шексіз көп, $\\text{rang }A < \\text{rang}(A|B)$ — шешімі жоқ.</p>' },
+      { id: 15, section: '1', level: 'С', q: 'Біртекті САТЖ ($AX=O$) және ФСР.', a: '<p>Әрдайым үйлесімді (нөлдік шешімі бар). $r<n$ болса, ФСР $n-r$ сызықтық тәуелсіз шешімнен тұрады.</p>' },
+      { id: 16, section: '2', level: 'А', q: 'Вектор, коллинеар, компланар және тең векторлар.', a: '<p>Вектор — бағытталған кесінді. Коллинеар ($\\parallel$), компланар (бір жазықтықта), тең ($|\\vec{a}|=|\\vec{b}|$, бағыттас).</p>' },
+      { id: 17, section: '2', level: 'А', q: 'Үшбұрыш және параллелограмм ережелері.', a: '<p>Үшбұрыш: $\\vec{AB}+\\vec{BC}=\\vec{AC}$. Параллелограмм: $\\vec{OA}+\\vec{OB}=\\vec{OC}$.</p>' },
+      { id: 18, section: '2', level: 'А', q: 'Вектор координаттары мен ұзындығы $|\\vec{AB}|$.', a: '<p>$\\vec{AB}=\\{x_2-x_1, y_2-y_1, z_2-z_1\\}$, $|\\vec{AB}|=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$.</p>' },
+      { id: 19, section: '2', level: 'В', q: 'Сызықты тәуелділік, тәуелсіздік және базис.', a: '<p>$\\sum \\alpha_i \\vec{a}_i = 0$ тек $\\alpha_i=0$ болғанда орындалса — сызықты тәуелсіз. 3D кеңістікте базис 3 вектордан тұрады.</p>' },
+      { id: 20, section: '2', level: 'А', q: 'Кесіндіні қатынаста бөлу және ортасы.', a: '<p>$x=\\frac{x_1+\\lambda x_2}{1+\\lambda}$. Ортасы ($\\lambda=1$): $x=\\frac{x_1+x_2}{2},\\; y=\\frac{y_1+y_2}{2},\\; z=\\frac{z_1+z_2}{2}$.</p>' },
+      { id: 21, section: '2', level: 'А', q: 'Скаляр көбейтінді және перпендикулярлық шарты.', a: '<p>$\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\varphi$. Перпендикулярлық шарты: $\\vec{a}\\cdot\\vec{b}=0$.</p>' },
+      { id: 22, section: '2', level: 'В', q: 'Координаталық скаляр көбейтінді және бұрыш.', a: '<p>$\\vec{a}\\cdot\\vec{b}=a_xb_x+a_yb_y+a_zb_z$. $\\cos\\varphi = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}||\\vec{b}|}$.</p>' },
+      { id: 23, section: '2', level: 'В', q: 'Вектордың осьтегі/вектордағы проекциясы.', a: '<p>$\\text{пр}_{\\vec{b}}\\vec{a} = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{b}|}$.</p>' },
+      { id: 24, section: '2', level: 'В', q: 'Векторлық көбейтінді және коллинеарлық шарты.', a: '<p>$|[\\vec{a},\\vec{b}]|=|\\vec{a}||\\vec{b}|\\sin\\varphi=S_{\\text{пар}}$. Коллинеарлық: $[\\vec{a},\\vec{b}]=\\vec{0}$.</p>' },
+      { id: 25, section: '2', level: 'С', q: 'Аралас көбейтінді және компланарлық шарты.', a: '<p>$V_{\\text{пар}}=|[\\vec{a},\\vec{b}]\\cdot\\vec{c}|$. Компланарлық шарты: $[\\vec{a},\\vec{b}]\\cdot\\vec{c}=0$.</p>' },
+      { id: 26, section: '2', level: 'А', q: 'Түзудің жалпы теңдеуі ($Ax+By+C=0$) және нормаль вектор.', a: '<p>$\\vec{n}=\\{A,B\\}$ — түзуге перпендикуляр (нормаль) вектор.</p>' },
+      { id: 27, section: '2', level: 'В', q: '$y=kx+b$, кесінділік және канондық теңдеулер.', a: '<p>Кесінділік: $\\frac{x}{a}+\\frac{y}{b}=1$. Канондық: $\\frac{x-x_0}{l}=\\frac{y-y_0}{m}$.</p>' },
+      { id: 28, section: '2', level: 'В', q: 'Түзулер шоғы және екі нүкте арқылы өтетін түзу.', a: '<p>Шоқ: $y-y_0=k(x-x_0)$. Екі нүкте: $\\frac{x-x_1}{x_2-x_1}=\\frac{y-y_1}{y_2-y_1}$.</p>' },
+      { id: 29, section: '2', level: 'С', q: 'Екі түзу арасындағы бұрыш, параллельдік және перпендикулярлық.', a: '<p>$\\text{tg}\\varphi=\\frac{|k_2-k_1|}{1+k_1k_2}$. Параллель: $k_1=k_2$. Перпендикуляр: $k_1k_2=-1$.</p>' },
+      { id: 30, section: '2', level: 'С', q: 'Нүктеден түзуге дейінгі қашықтық.', a: '<p>$d = \\frac{|Ax_0+By_0+C|}{\\sqrt{A^2+B^2}}$.</p>' }
+    ];
+
+    let state = {
+      status: {},
+      tickets: [],
+      currentTicketIndex: 0,
+      theme: 'dark'
+    };
+
+    function buildDefaultTickets() {
+      const pairs = [];
+      for (let i = 0; i < QUESTIONS.length; i += 2) {
+        pairs.push([QUESTIONS[i].id, QUESTIONS[i + 1].id]);
+      }
+      return pairs;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.status = parsed.status || {};
+          state.tickets = Array.isArray(parsed.tickets) && parsed.tickets.length === 15
+            ? parsed.tickets
+            : buildDefaultTickets();
+          state.currentTicketIndex = typeof parsed.currentTicketIndex === 'number'
+            ? parsed.currentTicketIndex
+            : 0;
+          state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+        } else {
+          state.tickets = buildDefaultTickets();
+        }
+      } catch (e) {
+        state.tickets = buildDefaultTickets();
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+      document.querySelectorAll('.theme-icon').forEach(el => {
+        el.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toastMessage');
+      if (!t || !m) return;
+      m.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-3');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const mastered = QUESTIONS.filter(q => state.status[q.id] === 'mastered').length;
+      const review = QUESTIONS.filter(q => state.status[q.id] === 'review').length;
+      const unvisited = total - mastered - review;
+
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statReview').textContent = review;
+      document.getElementById('statUnvisited').textContent = unvisited;
+
+      document.getElementById('barMastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('barReview').style.width = `${(review / total) * 100}%`;
+
+      const badge = document.getElementById('reviewBadge');
+      if (review > 0) {
+        badge.textContent = review;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition'
+          : 'tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition';
+      });
+
+      if (tab === 'ticket') renderTicket();
+      if (tab === 'bank') renderBankTab();
+      if (tab === 'review') renderReviewTab();
+    }
+
+    function setQuestionStatus(id, statusVal) {
+      if (state.status[id] === statusVal) delete state.status[id];
+      else state.status[id] = statusVal;
+      saveState();
+      updateStats();
+      renderTicket();
+      renderBankTab();
+      renderReviewTab();
+    }
+
+    function toggleAnswer(key) {
+      const ans = document.getElementById(`ans-${key}`);
+      const btn = document.getElementById(`btn-${key}`);
+      if (!ans || !btn) return;
+      const hidden = ans.classList.toggle('hidden');
+      btn.innerHTML = hidden ? '👁 Жауабын көрсету' : '🙈 Жауабын жасыру';
+      if (!hidden) renderMath(ans);
+    }
+
+    function copyAnswer(id) {
+      const q = QUESTIONS.find(x => x.id === id);
+      if (!q) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = q.a;
+      const text = `Сұрақ №${q.id}: ${q.q}\n\nЖауабы:\n${tmp.textContent}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Сұрақ пен жауап көшірілді');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildCard(label, qObj, key, openByDefault) {
+      const st = state.status[qObj.id];
+      const masterCls = st === 'mastered'
+        ? 'bg-emerald-600 text-white border-emerald-600'
+        : 'border-emerald-500/30 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20';
+      const reviewCls = st === 'review'
+        ? 'bg-amber-500 text-white border-amber-500'
+        : 'border-amber-500/30 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20';
+
+      return `
+        <article id="card-${key}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${label}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${qObj.level} деңгейі</span>
+            </div>
+            <span class="text-xs text-slate-400">№${qObj.id}</span>
+          </div>
+
+          <h3 class="math-content text-base sm:text-lg font-bold leading-snug">${qObj.q}</h3>
+
+          <div id="ans-${key}" class="answer-body math-content ${openByDefault ? '' : 'hidden'} pt-3 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            ${qObj.a}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-${key}" onclick="toggleAnswer('${key}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ${openByDefault ? '🙈 Жауабын жасыру' : '👁 Жауабын көрсету'}
+              </button>
+              <button onclick="copyAnswer(${qObj.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                📋 Жауабын көшіру
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setQuestionStatus(${qObj.id}, 'mastered')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${masterCls}">
+                ✓ Меңгердім
+              </button>
+              <button onclick="setQuestionStatus(${qObj.id}, 'review')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${reviewCls}">
+                ↻ Қате
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectTicket(idx) {
+      if (idx < 0 || idx >= state.tickets.length) return;
+      state.currentTicketIndex = idx;
+      saveState();
+      renderTicket();
+    }
+
+    function prevTicket() {
+      selectTicket((state.currentTicketIndex - 1 + state.tickets.length) % state.tickets.length);
+    }
+
+    function nextTicket() {
+      selectTicket((state.currentTicketIndex + 1) % state.tickets.length);
+    }
+
+    function shuffleAllTickets() {
+      const ids = QUESTIONS.map(q => q.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      const nextTickets = [];
+      for (let i = 0; i < ids.length; i += 2) {
+        nextTickets.push([ids[i], ids[i + 1]]);
+      }
+      state.tickets = nextTickets;
+      state.currentTicketIndex = 0;
+      saveState();
+      renderTicket();
+      showToast('15 билет жаңадан араластырылды');
+    }
+
+    function renderTicket() {
+      if (!state.tickets.length) state.tickets = buildDefaultTickets();
+      const idx = state.currentTicketIndex;
+      const lbl = document.getElementById('ticketNumberLabel');
+      if (lbl) lbl.textContent = `Билет #${idx + 1}`;
+
+      const grid = document.getElementById('ticketGrid');
+      if (grid) {
+        grid.innerHTML = state.tickets.map((pair, i) => {
+          const active = i === idx;
+          const allMastered = pair.every(id => state.status[id] === 'mastered');
+          const hasReview = pair.some(id => state.status[id] === 'review');
+          let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+          if (allMastered) cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+          else if (hasReview) cls = 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300';
+          if (active) cls = 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/25';
+          return `<button onclick="selectTicket(${i})" class="h-10 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">№${i + 1}</button>`;
+        }).join('');
+      }
+
+      const container = document.getElementById('ticketCardsContainer');
+      if (!container) return;
+      const pair = state.tickets[idx] || [];
+      container.innerHTML = pair.map((id, pIdx) => {
+        const q = QUESTIONS.find(x => x.id === id);
+        if (!q) return '';
+        return buildCard(`Билет #${idx + 1} · ${pIdx + 1}-сұрақ`, q, `t-${idx}-${q.id}`, false);
+      }).join('');
+      renderMath(container);
+    }
+
+    // =========================================================================
+    // TICKET GENERATOR (LEGACY REMOVED - 15 TICKET SYSTEM ACTIVE)
+    // =========================================================================
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // =========================================================================
+    // ALL 30 QUESTIONS TAB
+    // =========================================================================
+    function jumpToQuestion(id) {
+      // Reset filters so the clicked card is visible
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterSection').value = 'all';
+      document.getElementById('filterLevel').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      renderBankTab();
+      const card = document.getElementById(`card-b-${id}`);
+      if (card) {
+        const ans = document.getElementById(`ans-b-${id}`);
+        const btn = document.getElementById(`btn-b-${id}`);
+        if (ans && ans.classList.contains('hidden')) {
+          ans.classList.remove('hidden');
+          if (btn) btn.innerHTML = '🙈 Жауабын жасыру';
+          renderMath(ans);
+        }
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderBankTab() {
+      const grid = document.getElementById('questionGrid');
+      grid.innerHTML = QUESTIONS.map(q => {
+        const st = state.status[q.id];
+        let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400';
+        if (st === 'mastered') cls = 'bg-emerald-500 text-white border-emerald-600 shadow-sm shadow-emerald-500/20';
+        if (st === 'review') cls = 'bg-amber-500 text-white border-amber-600 shadow-sm shadow-amber-500/20';
+        return `<button onclick="jumpToQuestion(${q.id})" class="h-11 sm:h-12 rounded-xl border font-bold text-sm transition active:scale-95 ${cls}">${q.id}</button>`;
+      }).join('');
+
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const sec = document.getElementById('filterSection').value;
+      const lvl = document.getElementById('filterLevel').value;
+      const stat = document.getElementById('filterStatus').value;
+
+      const filtered = QUESTIONS.filter(q => {
+        if (sec !== 'all' && q.section !== sec) return false;
+        if (lvl !== 'all' && q.level !== lvl) return false;
+        const st = state.status[q.id] || 'unvisited';
+        if (stat !== 'all' && st !== stat) return false;
+        if (query && !q.q.toLowerCase().includes(query) && !q.a.toLowerCase().includes(query) && !String(q.id).includes(query)) {
+          return false;
+        }
+        return true;
+      });
+
+      const listContainer = document.getElementById('bankListContainer');
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            Іздеу шартына сәйкес сұрақ табылмады.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(q => buildCard(`Сұрақ №${q.id}`, q, `b-${q.id}`, false)).join('');
+      renderMath(listContainer);
+    }
+
+    // =========================================================================
+    // REVIEW TAB
+    // =========================================================================
+    function renderReviewTab() {
+      const container = document.getElementById('reviewListContainer');
+      const items = QUESTIONS.filter(q => state.status[q.id] === 'review');
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-lg font-bold">Қателер тізімі бос!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Қазір «Қате / Қайталау» деп белгіленген сұрақ жоқ.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(q => buildCard('Қайталау сұрағы', q, `r-${q.id}`, false)).join('');
+      renderMath(container);
+    }
+
+    // =========================================================================
+    // RESET MODAL
+    // =========================================================================
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetProgress() {
+      state.status = {};
+      state.tickets = buildDefaultTickets();
+      state.currentTicketIndex = 0;
+      saveState();
+      updateStats();
+      closeResetModal();
+      renderTicket();
+      renderBankTab();
+      renderReviewTab();
+      showToast('Прогресс толық тазартылды');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+      switchTab('ticket');
+      renderTicket();
+    });
+  </script>
+</body>
+</html>
